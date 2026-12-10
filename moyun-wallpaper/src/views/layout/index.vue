@@ -1,0 +1,843 @@
+<script setup>
+import { computed, ref } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { getTheme, setTheme } from "@/utils/theme";
+import SiteFooter from "@/components/SiteFooter.vue";
+import ScrollToTop from "@/components/ScrollToTop.vue";
+
+const router = useRouter();
+const route = useRoute();
+
+const goto = (path) => {
+  router.push(path.startsWith("/") ? path : { name: path });
+};
+
+const isDark = ref(getTheme() === "dark");
+
+const changeTheme = (theme) => {
+  setTheme(theme);
+  isDark.value = theme === "dark";
+};
+
+const navItems = [
+  {
+    key: "landscape",
+    name: "横屏壁纸",
+    icon: "M3 6h18v12H3zM9 21h6",
+  },
+  {
+    key: "portrait",
+    name: "竖屏壁纸",
+    icon: "M7 3h10v18H7zM11 18h2",
+  },
+  {
+    key: "community",
+    name: "社区",
+    icon: "M21 12a8 8 0 0 1-8 8H7l-4 3v-6.4A8 8 0 1 1 21 12z",
+  },
+];
+
+const keyword = ref("");
+const filterOpen = ref(false);
+const filterCategories = ["风景", "城市", "极简", "动漫", "动物", "游戏"];
+const selectedCats = ref([]);
+const selectedOrient = ref([]);
+const selectedTypes = ref([]);
+const selectedRes = ref([]);
+
+const activeFilterCount = computed(
+  () =>
+    selectedCats.value.length +
+    selectedOrient.value.length +
+    selectedTypes.value.length +
+    selectedRes.value.length,
+);
+
+const filtered = computed(() => {
+  let count = 144;
+  if (selectedOrient.value.length === 1) count = 72;
+  if (selectedCats.value.length) {
+    count = Math.max(1, Math.round((count / 6) * selectedCats.value.length));
+  }
+  return Array.from({ length: count });
+});
+
+const toggleIn = (list, value) => {
+  const index = list.value.indexOf(value);
+  if (index >= 0) list.value.splice(index, 1);
+  else list.value.push(value);
+};
+
+const toggleCat = (value) => toggleIn(selectedCats, value);
+const toggleOrient = (value) => toggleIn(selectedOrient, value);
+const toggleType = (value) => toggleIn(selectedTypes, value);
+const toggleRes = (value) => toggleIn(selectedRes, value);
+const toggleFilterPanel = () => {
+  filterOpen.value = !filterOpen.value;
+};
+const closeFilter = () => {
+  filterOpen.value = false;
+};
+const resetFilters = () => {
+  selectedCats.value = [];
+  selectedOrient.value = [];
+  selectedTypes.value = [];
+  selectedRes.value = [];
+};
+</script>
+
+<template>
+  <div class="layout">
+    <el-container>
+      <el-header class="header">
+        <div class="nav-container">
+          <div class="logo">
+            <span class="logo-mark">壁</span>
+            <span>壁屿</span>
+          </div>
+
+          <ul class="nav-menu">
+            <li
+              v-for="item in navItems"
+              :class="{ active: route.name === item.key }"
+              @click="goto(item.key)"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path :d="item.icon"></path>
+              </svg>
+              <span class="nav-text">{{ item.name }}</span>
+            </li>
+          </ul>
+
+          <div class="nav-right">
+            <label class="search">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <input
+                v-model="keyword"
+                type="search"
+                placeholder="搜索壁纸、标签"
+              />
+              <button
+                class="search-filter"
+                :class="{ active: activeFilterCount > 0 }"
+                type="button"
+                aria-label="高级筛选"
+                title="高级筛选"
+                @click.stop.prevent="toggleFilterPanel"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6h16M7 12h10M10 18h4"></path>
+                </svg>
+                <span
+                  v-if="activeFilterCount > 0"
+                  class="search-filter-dot"
+                ></span>
+              </button>
+            </label>
+
+            <button
+              class="nav-announcement"
+              type="button"
+              @click="goto('/login')"
+            >
+              公告
+            </button>
+
+            <button class="nav-login" type="button" @click="goto('/login')">
+              登录
+            </button>
+
+            <button class="nav-submit" type="button">投稿</button>
+
+            <button
+              class="theme-switch"
+              :class="{ 'is-light': !isDark }"
+              type="button"
+              role="switch"
+              :aria-checked="isDark"
+              :aria-label="isDark ? '切换到浅色模式' : '切换到深色模式'"
+              :title="isDark ? '切换到浅色模式' : '切换到深色模式'"
+              @click="changeTheme(isDark ? 'light' : 'dark')"
+            >
+              <span class="theme-switch-thumb">
+                <svg
+                  v-if="!isDark"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path
+                    d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                  ></path>
+                </svg>
+                <svg
+                  v-if="isDark"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </el-header>
+
+      <el-main>
+        <router-view />
+      </el-main>
+    </el-container>
+
+    <div v-if="filterOpen" class="filter-mask" @click.self="closeFilter"></div>
+    <transition name="filter-pop">
+      <div
+        v-if="filterOpen"
+        class="filter-panel"
+        role="dialog"
+        aria-label="高级筛选"
+      >
+        <div class="filter-group">
+          <div class="filter-group-title">分类</div>
+          <div class="filter-chips">
+            <button
+              v-for="c in filterCategories"
+              :key="c"
+              class="filter-chip"
+              :class="{ on: selectedCats.includes(c) }"
+              @click="toggleCat(c)"
+            >
+              {{ c }}
+            </button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-title">方向</div>
+          <div class="filter-chips">
+            <button
+              v-for="o in ['横屏', '竖屏']"
+              :key="o"
+              class="filter-chip"
+              :class="{ on: selectedOrient.includes(o) }"
+              @click="toggleOrient(o)"
+            >
+              {{ o }}
+            </button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-title">类型</div>
+          <div class="filter-chips">
+            <button
+              class="filter-chip"
+              :class="{ on: selectedTypes.includes('动态') }"
+              @click="toggleType('动态')"
+            >
+              动态
+            </button>
+            <button
+              class="filter-chip"
+              :class="{ on: selectedTypes.includes('静态') }"
+              @click="toggleType('静态')"
+            >
+              静态
+            </button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-group-title">分辨率</div>
+          <div class="filter-chips">
+            <button
+              v-for="r in ['4K', '2K', '1080P']"
+              :key="r"
+              class="filter-chip"
+              :class="{ on: selectedRes.includes(r) }"
+              @click="toggleRes(r)"
+            >
+              {{ r }}
+            </button>
+          </div>
+        </div>
+        <div class="filter-foot">
+          <span class="filter-result">共 {{ filtered.length }} 张</span>
+          <button class="filter-reset" @click="resetFilters">重置</button>
+          <button class="filter-confirm" @click="closeFilter">完成</button>
+        </div>
+      </div>
+    </transition>
+
+    <ScrollToTop />
+
+    <SiteFooter />
+  </div>
+</template>
+
+<style scoped>
+.layout {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-color);
+}
+
+.layout > .el-container {
+  width: 100%;
+  flex: 1 0 auto;
+}
+
+.header {
+  position: relative;
+  z-index: 50;
+  height: 64px;
+  width: 100%;
+  margin: 0 auto;
+  background-color: var(--header-color);
+}
+
+.nav-container {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  height: 100%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 9px;
+  padding: 5px 14px 5px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--logo-text-color);
+  background: var(--logo-bg-color);
+  font-size: 16px;
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--logo-text1-color);
+  background: var(--logo-primary-color);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.nav-menu {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 auto 0 0;
+  padding: 0;
+}
+
+.nav-menu li {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  gap: 6px;
+  padding: 8px 13px;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-color);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  isolation: isolate;
+}
+
+.nav-menu li::after {
+  content: "";
+  position: absolute;
+  top: -80%;
+  bottom: -80%;
+  left: -90%;
+  width: 50%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transform: skewX(-18deg);
+  transition: left 0.42s ease;
+  pointer-events: none;
+}
+
+.nav-menu li:hover::after {
+  left: 140%;
+}
+
+.nav-menu li svg {
+  opacity: 0.65;
+}
+
+.nav-menu li:hover {
+  color: var(--text-primary-color);
+  background: var(--active-hover-color);
+}
+
+.nav-menu li.active {
+  color: var(--active-text-color);
+  background: var(--active-bg-color);
+  font-weight: 600;
+}
+
+.nav-menu li.active svg {
+  opacity: 1;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 230px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--input-bg-color);
+}
+
+.search svg {
+  flex: 0 0 auto;
+  color: var(--text-color);
+}
+
+.search input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  color: var(--input-color);
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+}
+
+.search input::placeholder {
+  color: var(--text-color);
+}
+
+.search-filter {
+  position: relative;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--text-color);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 0.16s ease,
+    background 0.16s ease;
+}
+
+.search-filter:hover {
+  color: var(--text-primary-color);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.search-filter.active {
+  color: #78a5ff;
+}
+
+.search-filter-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #78a5ff;
+  box-shadow: 0 0 6px rgba(120, 165, 255, 0.8);
+}
+
+.search-filter svg {
+  color: inherit;
+}
+
+.filter-mask {
+  position: fixed;
+  inset: 64px 0 0;
+  z-index: 40;
+}
+
+.filter-panel {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  z-index: 45;
+  width: 300px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  color: #e6e8ec;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 34, 41, 0.98),
+    rgba(16, 18, 23, 0.98)
+  );
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+.filter-group {
+  margin-bottom: 14px;
+}
+
+.filter-group:last-of-type {
+  margin-bottom: 0;
+}
+
+.filter-group-title {
+  margin-bottom: 8px;
+  color: #8b919b;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: #cfd3da;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.filter-chip.on {
+  border-color: rgba(120, 165, 255, 0.62);
+  color: #a9c8ff;
+  background: rgba(120, 165, 255, 0.18);
+}
+
+.filter-foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.filter-result {
+  flex: 1;
+  color: #8b919b;
+  font-size: 11px;
+}
+
+.filter-reset,
+.filter-confirm {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.filter-reset {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cfd3da;
+  background: transparent;
+}
+
+.filter-reset:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.filter-confirm {
+  border: 0;
+  color: #0b0e12;
+  background: #9cc2ff;
+  font-weight: 600;
+}
+
+.filter-confirm:hover {
+  background: #b7d3ff;
+}
+
+.filter-pop-enter-active,
+.filter-pop-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.filter-pop-enter-from,
+.filter-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+}
+
+@media (max-width: 480px) {
+  .filter-panel {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
+:global(html[data-theme="light"]) .filter-panel {
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #1f2329;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(247, 249, 252, 0.98)
+  );
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+:global(html[data-theme="light"]) .filter-group-title,
+:global(html[data-theme="light"]) .filter-result {
+  color: #6b7280;
+}
+
+:global(html[data-theme="light"]) .filter-chip {
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #4b5563;
+  background: rgba(15, 23, 42, 0.03);
+}
+
+:global(html[data-theme="light"]) .filter-chip.on {
+  border-color: rgba(43, 98, 216, 0.5);
+  color: #2b62d8;
+  background: rgba(43, 98, 216, 0.08);
+}
+
+:global(html[data-theme="light"]) .filter-foot {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme="light"]) .filter-reset {
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #4b5563;
+}
+
+:global(html[data-theme="light"]) .search-filter:hover {
+  color: #111827;
+  background: rgba(17, 24, 39, 0.06);
+}
+
+.nav-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--active-text-color);
+  background: var(--active-bg-color);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-login:hover {
+  background: var(--login-color);
+}
+
+.nav-announcement,
+.nav-submit {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-color);
+  background: var(--header-color);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-announcement:hover,
+.nav-submit:hover {
+  border-color: var(--border-hover-color);
+}
+
+.search {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.search::after {
+  content: "";
+  position: absolute;
+  top: -80%;
+  bottom: -80%;
+  left: -85%;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: skewX(-18deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.search:hover::after,
+.search:focus-within::after {
+  left: 135%;
+}
+
+.theme-switch {
+  position: relative;
+  width: 50px;
+  height: 28px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.03)
+    ),
+    rgba(12, 13, 17, 0.5);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.theme-switch:hover {
+  border-color: #d3d3d3;
+  box-shadow: 0 0 20px rgba(150, 200, 255, 0.14);
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff, #dfe6ef);
+  color: #1f2937;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 #ffffff;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    background 0.25s ease;
+}
+
+.theme-switch:not(.is-light) .theme-switch-thumb {
+  transform: translateX(22px);
+}
+
+.theme-switch svg {
+  display: block;
+}
+
+.theme-switch.is-light {
+  border-color: rgba(17, 24, 39, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.theme-switch.is-light:hover {
+  border-color: rgba(17, 24, 39, 0.24);
+  box-shadow: 0 0 20px rgba(120, 160, 210, 0.16);
+}
+
+.theme-switch.is-light .theme-switch-thumb {
+  background: linear-gradient(180deg, #ffffff, #eef1f5);
+  color: #b45309;
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 #ffffff;
+}
+</style>
