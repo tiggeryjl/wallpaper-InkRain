@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: moyun-server
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+mybatis:
+  #mapper????
+  mapper-locations: classpath:com/moyun/mapper/*.xml
+  type-aliases-package: com.moyun.pojo.entity
+  configuration:
+    #??????
+    map-underscore-to-camel-case: true
