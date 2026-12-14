@@ -1,0 +1,134 @@
+:root {
+  /* 背景色 */
+  --bg-color: #303030;
+  /* 导航栏背景色 */
+  --header-color: #1c1b1f;
+  /* logo文本颜色 */
+  --logo-text-color: #ffffff;
+  /* logo背景颜色 */
+  --logo-bg-color: rgba(0, 0, 0, 0.05);
+  --logo-text1-color: #000000;
+  --logo-primary-color: #ffffff;
+  /* 文本颜色 */
+  --text-color: #b9b9b9;
+  /* 浮显文本颜色 */
+  --text-primary-color: #ffffff;
+  /* 选中文本背景颜色 */
+  --active-bg-color: #ffffff;
+  /* 选中文本颜色 */
+  --active-text-color: #000000;
+  /* 选择中文本颜色 */
+  --active-hover-color: #4d4c4c63;
+  /* 边框颜色 */
+  --border-color: #ffffff23;
+  --border-hover-color: #ffffff75;
+  --input-bg-color: #272727;
+  --input-color: #ffffff;
+  --login-color: #fcfcfcb9;
+  /* 特殊颜色 */
+  --primary-color: #000000;
+  --surface-color: #16181d;
+  --surface-soft: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --panel-color: rgba(14, 16, 20, 0.58);
+  --panel-solid: #141820;
+  --text-main: #f2f4f7;
+  --text-secondary: #c3c8d0;
+  --text-muted: #7f858f;
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --shadow-color: rgba(0, 0, 0, 0.36);
+  --overlay-color: rgba(10, 11, 14, 0.55);
+  --overlay-strong: rgba(5, 7, 10, 0.62);
+  --media-chip-bg: rgba(10, 11, 14, 0.38);
+  --media-panel-bg: rgba(10, 11, 14, 0.55);
+  --media-hover-start: rgba(20, 22, 28, 0.78);
+  --media-hover-end: rgba(10, 11, 14, 0.68);
+  --media-tag-start: rgba(120, 165, 255, 0.28);
+  --media-tag-end: rgba(125, 255, 196, 0.2);
+  --tag-color: #8fb4e7;
+  --tag-bg: rgba(91, 143, 220, 0.09);
+  --button-bg: #f2f3f5;
+  --button-text: #0c0d10;
+  --detail-page-bg: #0b0e13;
+  --detail-overlay-start: rgba(6, 8, 12, 0.72);
+  --detail-overlay-end: rgba(6, 8, 12, 0.88);
+  --admin-bg: #0e1014;
+  --admin-panel: #14181f;
+  --admin-panel-soft: #181c24;
+  --admin-panel-hover: #1d222c;
+  --admin-hover: rgba(255, 255, 255, 0.06);
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-border-strong: rgba(255, 255, 255, 0.14);
+  --admin-text: #e8e6e1;
+  --admin-text-secondary: #b7bcc4;
+  --admin-text-muted: #7c828c;
+  --admin-accent: #c9a96a;
+  --admin-accent-hover: #d8bb80;
+  --admin-accent-soft: rgba(201, 169, 106, 0.14);
+  --admin-accent-line: rgba(201, 169, 106, 0.55);
+  --admin-danger: #e07a75;
+  --admin-header-bg: rgba(20, 24, 31, 0.94);
+}
+
+[data-theme="light"] {
+  --bg-color: #e2d7d7a8;
+  --header-color: #ffffffa8;
+  --logo-text-color: #000000;
+  --logo-bg-color: rgba(255, 255, 255, 0.055);
+  --logo-text1-color: #ffffff;
+  --logo-primary-color: #000000;
+  --text-color: #020101;
+  --text-primary-color: #000000;
+  --active-bg-color: #000000;
+  --active-text-color: #ffffff;
+  --active-hover-color: #9797978f;
+  --border-color: #0000003a;
+  --border-hover-color: #0000007c;
+  --input-bg-color: #ffffff;
+  --input-color: #000000;
+  --login-color: #00000098;
+  --primary-color: #ffffff;
+  --surface-color: #ffffff;
+  --surface-soft: rgba(255, 255, 255, 0.68);
+  --surface-hover: rgba(17, 24, 39, 0.06);
+  --panel-color: rgba(255, 255, 255, 0.78);
+  --panel-solid: #ffffff;
+  --text-main: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --border-soft: rgba(17, 24, 39, 0.08);
+  --border-strong: rgba(17, 24, 39, 0.14);
+  --shadow-color: rgba(15, 23, 42, 0.14);
+  --overlay-color: rgba(255, 255, 255, 0.72);
+  --overlay-strong: rgba(30, 38, 52, 0.32);
+  --media-chip-bg: rgba(255, 255, 255, 0.72);
+  --media-panel-bg: rgba(255, 255, 255, 0.72);
+  --media-hover-start: rgba(255, 255, 255, 0.86);
+  --media-hover-end: rgba(255, 255, 255, 0.74);
+  --media-tag-start: rgba(37, 99, 235, 0.12);
+  --media-tag-end: rgba(16, 185, 129, 0.1);
+  --tag-color: #2563eb;
+  --tag-bg: rgba(37, 99, 235, 0.08);
+  --button-bg: #14181f;
+  --button-text: #ffffff;
+  --detail-page-bg: #edf0f4;
+  --detail-overlay-start: rgba(237, 240, 244, 0.8);
+  --detail-overlay-end: rgba(237, 240, 244, 0.92);
+  --admin-bg: #f4f5f7;
+  --admin-panel: #ffffff;
+  --admin-panel-soft: #ffffff;
+  --admin-panel-hover: #f7f8fa;
+  --admin-hover: rgba(17, 24, 39, 0.05);
+  --admin-border: rgba(17, 24, 39, 0.1);
+  --admin-border-strong: rgba(17, 24, 39, 0.18);
+  --admin-text: #1a1d23;
+  --admin-text-secondary: #4b5563;
+  --admin-text-muted: #8a919c;
+  --admin-accent: #b08a3e;
+  --admin-accent-hover: #c9a96a;
+  --admin-accent-soft: rgba(176, 138, 62, 0.12);
+  --admin-accent-line: rgba(176, 138, 62, 0.5);
+  --admin-danger: #d7615b;
+  --admin-header-bg: rgba(255, 255, 255, 0.9);
+}
