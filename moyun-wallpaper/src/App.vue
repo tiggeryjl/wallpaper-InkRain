@@ -1,10 +1,11 @@
 <script setup>
-import ScrollToTop from "@/components/ScrollToTop.vue";
+import { initTheme } from "./utils/theme";
+
+initTheme();
 </script>
 
 <template>
   <router-view></router-view>
-  <ScrollToTop />
 </template>
 
 <style scoped></style>
