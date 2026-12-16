@@ -68,6 +68,9 @@
   --admin-accent-soft: rgba(201, 169, 106, 0.14);
   --admin-accent-line: rgba(201, 169, 106, 0.55);
   --admin-danger: #e07a75;
+  --admin-warning: #e0b35a;
+  --admin-info: #7aa7e0;
+  --admin-success: #6fbf8a;
   --admin-header-bg: rgba(20, 24, 31, 0.94);
 }
 
@@ -130,5 +133,112 @@
   --admin-accent-soft: rgba(176, 138, 62, 0.12);
   --admin-accent-line: rgba(176, 138, 62, 0.5);
   --admin-danger: #d7615b;
+  --admin-warning: #b8862f;
+  --admin-info: #3f6fb5;
+  --admin-success: #3f8f5f;
   --admin-header-bg: rgba(255, 255, 255, 0.9);
+}
+
+html.theme-switching,
+html.theme-switching body,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching,
+  html.theme-switching body,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.48s;
+  animation-timing-function: cubic-bezier(0.22, 0.78, 0.28, 1);
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition="expand"]::view-transition-old(root) {
+  z-index: 1;
+  animation: none;
+}
+
+html[data-theme-transition="expand"]::view-transition-new(root) {
+  z-index: 2;
+  animation: admin-theme-expand 0.48s cubic-bezier(0.22, 0.78, 0.28, 1) both;
+}
+
+html[data-theme-transition="shrink"]::view-transition-old(root) {
+  z-index: 2;
+  animation: admin-theme-shrink 0.48s cubic-bezier(0.22, 0.78, 0.28, 1) both;
+}
+
+html[data-theme-transition="shrink"]::view-transition-new(root) {
+  z-index: 1;
+  animation: none;
+}
+
+@keyframes admin-theme-expand {
+  from {
+    clip-path: circle(
+      0 at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--theme-radius, 150vmax) at var(--theme-origin-x, 50%)
+        var(--theme-origin-y, 50%)
+    );
+  }
+}
+
+@keyframes admin-theme-shrink {
+  from {
+    clip-path: circle(
+      var(--theme-radius, 150vmax) at var(--theme-origin-x, 50%)
+        var(--theme-origin-y, 50%)
+    );
+  }
+  to {
+    clip-path: circle(
+      0 at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%)
+    );
+  }
+}
+
+.layout .el-button {
+  --el-button-bg-color: var(--admin-panel-hover);
+  --el-button-border-color: var(--admin-border);
+  --el-button-text-color: var(--admin-text-secondary);
+  --el-button-hover-bg-color: var(--admin-hover);
+  --el-button-hover-border-color: var(--admin-border-strong);
+  --el-button-hover-text-color: var(--admin-text);
+  border-radius: 0;
+}
+
+.layout .el-button--primary {
+  --el-button-bg-color: var(--admin-accent);
+  --el-button-border-color: var(--admin-accent);
+  --el-button-hover-bg-color: var(--admin-accent-hover);
+  --el-button-hover-border-color: var(--admin-accent-hover);
+  --el-button-active-bg-color: var(--admin-accent);
+  --el-button-active-border-color: var(--admin-accent);
+  --el-button-text-color: #1a1408;
+  --el-button-hover-text-color: #1a1408;
+  font-weight: 600;
+}
+
+.layout .el-progress-bar__outer {
+  background: var(--admin-panel-hover) !important;
+}
+
+.layout .el-progress--line .el-progress-bar__inner {
+  background: var(--admin-accent) !important;
 }

@@ -1,41 +1,47 @@
 <script setup>
-import { computed, h, ref, watch } from "vue";
+import { computed, h, reactive, ref, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { getTheme, setTheme } from "@/utils/theme";
+import { useCalculator, useUnitConverter } from "@/utils/calculator";
 import SidebarMenu from "@/components/SidebarMenu.vue";
+import Icon from "@/components/icon/Icon.vue";
+import { ElMessage } from "element-plus";
 
 const router = useRouter();
 const route = useRoute();
-
-const createIcon = (path) => ({
-  name: "SidebarIcon",
-  render() {
-    return h(
-      "svg",
-      {
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.8",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "aria-hidden": "true",
-      },
-      [h("path", { d: path })],
-    );
-  },
-});
 
 const goto = (path) => {
   router.push(path);
   drawerOpen.value = false;
 };
 
+// 备忘录
+const memoVisible = ref(false);
+const calculatorVisible = ref(false);
+const MEMO_KEY = "moyun_admin_memo";
+const memoText = ref(localStorage.getItem(MEMO_KEY) || "");
+const saveMemo = () => {
+  localStorage.setItem(MEMO_KEY, memoText.value);
+  ElMessage.success("备忘录已保存");
+};
+const clearMemo = () => {
+  memoText.value = "";
+  localStorage.removeItem(MEMO_KEY);
+  ElMessage.success("备忘录已清空");
+};
+// 计算器
+const calculator = reactive(useCalculator());
+const unitConverter = reactive(useUnitConverter());
+
 const isDark = ref(getTheme() === "dark");
 
-const changeTheme = (theme) => {
-  setTheme(theme);
-  isDark.value = theme === "dark";
+const changeTheme = (theme, event) => {
+  setTheme(theme, {
+    origin: event?.currentTarget,
+    onApply: () => {
+      isDark.value = theme === "dark";
+    },
+  });
 };
 
 const menuGroups = [
@@ -50,7 +56,7 @@ const menuGroups = [
         icon: "M4 5h16v14H4zM7 15l3-3 3 2 4-5",
       },
       {
-        title: "趋势分析",
+        title: "实时动态",
         path: "/trends",
         icon: "M4 19h16M6 15l4-4 3 2 5-6M16 7h2v2",
       },
@@ -165,6 +171,25 @@ const menuGroups = [
   },
 ];
 
+const createIcon = (path) => ({
+  name: "SidebarIcon",
+  render() {
+    return h(
+      "svg",
+      {
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "1.8",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "aria-hidden": "true",
+      },
+      [h("path", { d: path })],
+    );
+  },
+});
+
 const sidebarRoutes = menuGroups.map((group) => ({
   path: `/${group.key}`,
   meta: {
@@ -179,21 +204,6 @@ const sidebarRoutes = menuGroups.map((group) => ({
     },
   })),
 }));
-
-const quickItems = [
-  { title: "首页", path: "/dashboard", icon: "M3 11l9-8 9 8M5 10v10h14V10" },
-  { title: "上传", path: "/upload", icon: "M12 16V5M8 9l4-4 4 4M4 19h16" },
-  {
-    title: "评论",
-    path: "/comment",
-    icon: "M21 12a8 8 0 0 1-8 8H7l-4 3v-6.4A8 8 0 1 1 21 12z",
-  },
-  {
-    title: "设置",
-    path: "/setting",
-    icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2",
-  },
-];
 
 const currentItem = computed(() => {
   for (const group of menuGroups) {
@@ -235,16 +245,26 @@ watch(
 
         <div class="sidebar-tools">
           <button
-            v-for="item in quickItems"
-            :key="item.path"
             type="button"
-            :title="item.title"
-            :aria-label="item.title"
-            @click="goto(item.path)"
+            title="备忘录"
+            aria-label="备忘录"
+            @click="memoVisible = true"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path :d="item.icon"></path>
-            </svg>
+            <Icon name="log" :size="19" />
+          </button>
+          <button
+            type="button"
+            title="科学计算"
+            aria-label="科学计算"
+            @click="calculatorVisible = true"
+          >
+            <Icon name="calculator" :size="19" />
+          </button>
+          <button type="button" title="网站数据" aria-label="网站数据">
+            <Icon name="chart" :size="19" />
+          </button>
+          <button type="button" title="首页预览" aria-label="首页预览">
+            <Icon name="home" :size="19" />
           </button>
         </div>
       </el-aside>
@@ -310,21 +330,13 @@ watch(
               </button>
 
               <button
-                class="icon-btn theme-btn"
+                class="icon-btn"
                 type="button"
                 :title="isDark ? '切换到白色主题' : '切换到黑色主题'"
                 :aria-label="isDark ? '切换到白色主题' : '切换到黑色主题'"
-                @click="changeTheme(isDark ? 'light' : 'dark')"
+                @click="changeTheme(isDark ? 'light' : 'dark', $event)"
               >
-                <svg v-if="isDark" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4"></circle>
-                  <path
-                    d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-                  ></path>
-                </svg>
-                <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
-                </svg>
+                <Icon :name="isDark ? 'sun' : 'moon'" :size="17" />
               </button>
 
               <div class="profile">
@@ -343,6 +355,161 @@ watch(
         </el-main>
       </el-container>
     </el-container>
+
+    <el-dialog
+      v-model="memoVisible"
+      title="备忘录"
+      width="520px"
+      align-center
+      class="admin-tool-dialog"
+    >
+      <div class="memo-tool">
+        <el-input
+          v-model="memoText"
+          type="textarea"
+          :rows="10"
+          maxlength="2000"
+          show-word-limit
+          resize="none"
+          placeholder="请输入备忘内容……"
+        />
+        <div class="memo-actions">
+          <el-button :disabled="!memoText" @click="clearMemo">清空</el-button>
+          <el-button type="primary" @click="saveMemo">保存备忘</el-button>
+        </div>
+      </div>
+    </el-dialog>
+
+    <el-dialog
+      v-model="calculatorVisible"
+      title="科学计算器"
+      width="540px"
+      align-center
+      class="admin-tool-dialog calculator-dialog"
+    >
+      <div class="calc-mode-switch">
+        <button
+          type="button"
+          :class="{ active: calculator.mode === 'scientific' }"
+          @click="calculator.mode = 'scientific'"
+        >
+          科学计算
+        </button>
+        <button
+          type="button"
+          :class="{ active: calculator.mode === 'converter' }"
+          @click="calculator.mode = 'converter'"
+        >
+          单位换算
+        </button>
+      </div>
+
+      <div v-if="calculator.mode === 'scientific'" class="calculator-tool">
+        <div class="calc-screen">
+          <div class="calc-screen-top">
+            <div class="calc-expression">
+              {{ calculator.expression || "科学计算" }}
+            </div>
+            <button
+              type="button"
+              class="angle-mode"
+              @click="
+                calculator.angleMode =
+                  calculator.angleMode === 'DEG' ? 'RAD' : 'DEG'
+              "
+            >
+              {{ calculator.angleMode }}
+            </button>
+          </div>
+          <div class="calc-display">{{ calculator.display }}</div>
+        </div>
+        <div class="scientific-keypad">
+          <button
+            v-for="key in calculator.scientificKeys"
+            :key="key.value"
+            type="button"
+            class="calc-key is-function"
+            @click="calculator.applyScientific(key.value)"
+          >
+            {{ key.label }}
+          </button>
+        </div>
+        <div class="calc-keypad">
+          <button
+            v-for="key in calculator.keys"
+            :key="key"
+            type="button"
+            class="calc-key"
+            :class="{
+              'is-operator': calculator.operatorKeys.includes(key),
+              'is-equals': key === '=',
+            }"
+            @click="calculator.handleKey(key)"
+          >
+            {{ key }}
+          </button>
+        </div>
+      </div>
+
+      <div v-else class="unit-converter">
+        <span class="unit-field-label">换算类型</span>
+        <el-select
+          v-model="unitConverter.category"
+          style="width: 100%"
+          @change="unitConverter.changeCategory"
+        >
+          <el-option
+            v-for="(config, key) in unitConverter.definitions"
+            :key="key"
+            :label="config.label"
+            :value="key"
+          />
+        </el-select>
+
+        <span class="unit-field-label">换算数值</span>
+        <el-input
+          id="unit-value"
+          v-model="unitConverter.value"
+          name="unitValue"
+          inputmode="decimal"
+          clearable
+        />
+
+        <div class="unit-select-row">
+          <el-select v-model="unitConverter.from" aria-label="原单位">
+            <el-option
+              v-for="unit in unitConverter.currentUnits"
+              :key="unit.key"
+              :label="unit.label"
+              :value="unit.key"
+            />
+          </el-select>
+          <button
+            type="button"
+            class="unit-swap"
+            title="交换单位"
+            @click="unitConverter.swap"
+          >
+            ⇄
+          </button>
+          <el-select v-model="unitConverter.to" aria-label="目标单位">
+            <el-option
+              v-for="unit in unitConverter.currentUnits"
+              :key="unit.key"
+              :label="unit.label"
+              :value="unit.key"
+            />
+          </el-select>
+        </div>
+
+        <div class="unit-result">
+          <span>换算结果</span>
+          <strong>{{ unitConverter.result }}</strong>
+          <small>{{ unitConverter.targetLabel }}</small>
+        </div>
+        <div class="unit-formula">{{ unitConverter.formula }}</div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -576,6 +743,15 @@ watch(
   overflow: hidden;
 }
 
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--admin-bg);
+}
+
 .header {
   height: 60px;
   padding: 0 24px;
@@ -803,7 +979,7 @@ watch(
   }
 
   .main {
-    padding: 16px;
+    padding: 0;
   }
 }
 
@@ -847,7 +1023,7 @@ watch(
   }
 
   .main {
-    padding: 14px 12px;
+    padding: 0;
   }
 
   .sidebar-tools {
@@ -877,6 +1053,384 @@ watch(
   .sidebar,
   .sidebar-tools button {
     transition: none;
+  }
+}
+</style>
+
+<style>
+.admin-tool-dialog {
+  --tool-panel: var(--admin-panel, var(--el-bg-color));
+  --tool-panel-2: var(--admin-panel-hover, var(--el-fill-color-light));
+  --tool-text: var(--admin-text, var(--el-text-color-primary));
+  --tool-text-2: var(--admin-text-secondary, var(--el-text-color-regular));
+  --tool-muted: var(--admin-text-muted, var(--el-text-color-secondary));
+  --tool-border: var(--admin-border, var(--el-border-color));
+  --tool-accent: var(--admin-accent, var(--el-color-primary));
+  --tool-accent-soft: var(--admin-accent-soft, var(--el-color-primary-light-9));
+
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border: 1px solid var(--tool-border);
+  border-radius: 0;
+  color: var(--tool-text);
+  background: var(--tool-panel);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.admin-tool-dialog .el-dialog__header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--tool-border);
+}
+
+.admin-tool-dialog .el-dialog__title {
+  color: var(--tool-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.admin-tool-dialog .el-dialog__headerbtn {
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 0;
+  color: var(--tool-muted);
+}
+
+.admin-tool-dialog .el-dialog__headerbtn:hover {
+  color: var(--tool-text);
+  background: var(--admin-hover);
+}
+
+.admin-tool-dialog .el-dialog__body {
+  padding: 18px 20px 20px;
+  color: var(--tool-text);
+}
+
+.admin-tool-dialog .el-button {
+  height: 36px;
+  border-radius: 0;
+  border-color: var(--tool-border);
+  color: var(--tool-text-2);
+  background: var(--tool-panel-2);
+}
+
+.admin-tool-dialog .el-button:hover {
+  border-color: var(--admin-accent-line);
+  color: var(--tool-text);
+  background: var(--admin-hover);
+}
+
+.admin-tool-dialog .el-button--primary {
+  border-color: var(--tool-accent);
+  color: #1a1408;
+  background: var(--tool-accent);
+  font-weight: 600;
+}
+
+.admin-tool-dialog .el-button--primary:hover {
+  border-color: var(--admin-accent-hover);
+  color: #1a1408;
+  background: var(--admin-accent-hover);
+}
+
+[data-theme="light"] .admin-tool-dialog .el-button--primary,
+[data-theme="light"] .admin-tool-dialog .el-button--primary:hover {
+  color: #ffffff;
+}
+
+.memo-tool .el-textarea__inner {
+  border-radius: 0;
+  color: var(--tool-text);
+  background: var(--tool-panel-2);
+  box-shadow: 0 0 0 1px var(--tool-border) inset;
+  line-height: 1.7;
+}
+
+.memo-tool .el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--tool-accent) inset;
+}
+
+.memo-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.calculator-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+}
+
+.calculator-dialog .el-dialog__header {
+  flex-shrink: 0;
+  padding: 14px 20px 12px;
+}
+
+.calculator-dialog .el-dialog__body {
+  padding: 14px 20px 16px;
+  overflow-y: auto;
+}
+
+.calc-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 10px;
+  border: 1px solid var(--tool-border);
+}
+
+.calc-mode-switch button {
+  height: 32px;
+  border: 0;
+  color: var(--tool-text-2);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.calc-mode-switch button + button {
+  border-left: 1px solid var(--tool-border);
+}
+
+.calc-mode-switch button:hover {
+  color: var(--tool-text);
+  background: var(--admin-hover);
+}
+
+.calc-mode-switch button.active {
+  color: var(--tool-accent);
+  background: var(--tool-accent-soft);
+  font-weight: 600;
+}
+
+.calc-screen {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--tool-border);
+  background: var(--tool-panel-2);
+  text-align: right;
+}
+
+.calc-screen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.angle-mode {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--tool-border);
+  color: var(--tool-accent);
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.angle-mode:hover {
+  border-color: var(--admin-accent-line);
+  background: var(--tool-accent-soft);
+}
+
+.calc-expression {
+  min-height: 18px;
+  overflow: hidden;
+  color: var(--tool-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calc-display {
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--tool-text);
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.scientific-keypad,
+.calc-keypad {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.scientific-keypad {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.calc-keypad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.calc-key {
+  height: 40px;
+  border: 1px solid var(--tool-border);
+  border-radius: 0;
+  color: var(--tool-text);
+  background: var(--tool-panel-2);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.scientific-keypad .calc-key {
+  height: 32px;
+  font-size: 12px;
+}
+
+.calc-key:hover {
+  border-color: var(--admin-accent-line);
+  background: var(--tool-accent-soft);
+}
+
+.calc-key:focus-visible,
+.calc-mode-switch button:focus-visible,
+.unit-swap:focus-visible {
+  outline: 2px solid var(--tool-accent);
+  outline-offset: 1px;
+}
+
+.calc-key.is-function {
+  color: var(--tool-text-2);
+}
+
+.calc-key.is-operator {
+  color: var(--tool-accent);
+  font-weight: 600;
+}
+
+.calc-key.is-equals {
+  border-color: var(--tool-accent);
+  color: #1a1408;
+  background: var(--tool-accent);
+  font-weight: 700;
+}
+
+[data-theme="light"] .calc-key.is-equals {
+  color: #ffffff;
+}
+
+.calc-key.is-equals:hover {
+  background: var(--tool-accent);
+  filter: brightness(1.08);
+}
+
+.unit-field-label {
+  display: block;
+  margin: 14px 0 7px;
+  color: var(--tool-muted);
+  font-size: 12px;
+}
+
+.unit-select-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.unit-select-row .el-select {
+  min-width: 0;
+}
+
+.unit-swap {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tool-border);
+  color: var(--tool-accent);
+  background: var(--tool-panel-2);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.unit-swap:hover {
+  border-color: var(--admin-accent-line);
+  background: var(--tool-accent-soft);
+}
+
+.unit-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--tool-border);
+  background: var(--tool-panel-2);
+}
+
+.unit-result > span {
+  grid-column: 1 / -1;
+  color: var(--tool-muted);
+  font-size: 12px;
+}
+
+.unit-result strong {
+  overflow-wrap: anywhere;
+  color: var(--tool-text);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.unit-result small {
+  align-self: end;
+  padding-bottom: 3px;
+  color: var(--tool-accent);
+  font-size: 13px;
+}
+
+.unit-formula {
+  margin-top: 10px;
+  color: var(--tool-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .admin-tool-dialog .el-dialog__header {
+    padding: 16px 16px 12px;
+  }
+
+  .admin-tool-dialog .el-dialog__body {
+    padding: 16px;
+  }
+
+  .scientific-keypad,
+  .calc-keypad {
+    gap: 5px;
+  }
+
+  .scientific-keypad .calc-key {
+    height: 30px;
+    font-size: 11px;
+  }
+
+  .calc-key {
+    height: 38px;
+  }
+
+  .unit-result strong {
+    font-size: 22px;
   }
 }
 </style>
