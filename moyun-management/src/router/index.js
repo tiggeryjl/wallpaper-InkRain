@@ -6,7 +6,7 @@ import TrendsView from "@/views/smartInfo/trends/index.vue";
 import WallpaperListView from "@/views/wallpaper/list/index.vue";
 import CategoryView from "@/views/wallpaper/category/index.vue";
 import TagView from "@/views/wallpaper/tag/index.vue";
-import UploadView from "@/views/wallpaper/upload/index.vue";
+import CommunityView from "@/views/wallpaper/community/index.vue";
 import UserView from "@/views/user/index.vue";
 import CommentView from "@/views/review/comment/index.vue";
 import ReportView from "@/views/review/report/index.vue";
@@ -36,7 +36,7 @@ const router = createRouter({
         { path: "wallpaper", name: "wallpaper", component: WallpaperListView },
         { path: "category", name: "category", component: CategoryView },
         { path: "tag", name: "tag", component: TagView },
-        { path: "upload", name: "upload", component: UploadView },
+        { path: "community", name: "community", component: CommunityView },
         { path: "user", name: "user", component: UserView },
         { path: "comment", name: "comment", component: CommentView },
         { path: "report", name: "report", component: ReportView },

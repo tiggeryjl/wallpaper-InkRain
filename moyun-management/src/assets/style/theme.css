@@ -148,20 +148,8 @@ html.theme-switching *::after {
   animation: none !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.theme-switching,
-  html.theme-switching body,
-  html.theme-switching *,
-  html.theme-switching *::before,
-  html.theme-switching *::after {
-    transition: none !important;
-  }
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.48s;
-  animation-timing-function: cubic-bezier(0.22, 0.78, 0.28, 1);
   mix-blend-mode: normal;
 }
 
@@ -241,4 +229,14 @@ html[data-theme-transition="shrink"]::view-transition-new(root) {
 
 .layout .el-progress--line .el-progress-bar__inner {
   background: var(--admin-accent) !important;
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  background: var(--admin-panel-hover) !important;
+}
+
+body .el-dialog {
+  --el-dialog-bg-color: var(--admin-panel-soft);
 }
