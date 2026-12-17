@@ -72,13 +72,13 @@ const menuGroups = [
         path: "/wallpaper",
         icon: "M4 5h16v14H4zM4 15l4-4 3 3 2-2 3 3",
       },
-      { title: "壁纸分类", path: "/category", icon: "M3 6h7l2 2h9v10H3z" },
-      { title: "标签管理", path: "/tag", icon: "M4 5h16v5l-8 9-8-9zM8 8h.01" },
       {
-        title: "壁纸上传",
-        path: "/upload",
+        title: "社区管理",
+        path: "/community",
         icon: "M12 16V5M8 9l4-4 4 4M4 19h16",
       },
+      { title: "壁纸分类", path: "/category", icon: "M3 6h7l2 2h9v10H3z" },
+      { title: "标签管理", path: "/tag", icon: "M4 5h16v5l-8 9-8-9zM8 8h.01" },
     ],
   },
   {
@@ -104,7 +104,7 @@ const menuGroups = [
         icon: "M21 12a8 8 0 0 1-8 8H7l-4 3v-6.4A8 8 0 1 1 21 12z",
       },
       {
-        title: "举报处理",
+        title: "反馈处理",
         path: "/report",
         icon: "M5 21V4M5 5h10l2 3h2v8h-8l-2-3H5",
       },
@@ -163,7 +163,7 @@ const menuGroups = [
     icon: "M3 6h18v12H3zM3 10h18M7 15h3",
     children: [
       {
-        title: "支付管理",
+        title: "打赏管理",
         path: "/pay",
         icon: "M3 6h18v12H3zM3 10h18M7 15h3",
       },
@@ -234,10 +234,19 @@ watch(
     <el-container class="layout-container">
       <el-aside class="sidebar" width="244px" :class="{ show: drawerOpen }">
         <div class="logo" @click="goto('/dashboard')">
-          <span class="logo-mark">墨</span>
-          <span class="logo-copy">
-            <strong>墨云管理</strong>
-            <small>MOYUN ADMIN</small>
+          <img
+            class="logo-mark logo-mark--light"
+            src="@/assets/moyun-logo-light.png"
+            alt="墨云壁纸"
+          />
+          <img
+            class="logo-mark logo-mark--dark"
+            src="@/assets/moyun-logo.png"
+            alt="墨云壁纸"
+          />
+          <span class="logo-text">
+            <span class="logo-cn"><strong>墨云</strong><em>壁纸</em></span>
+            <small>MOYUN WALLPAPER</small>
           </span>
         </div>
 
@@ -549,47 +558,81 @@ watch(
   height: 60px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   padding: 0 20px;
   border-bottom: 1px solid var(--admin-border);
+  color: var(--logo-text-color);
   cursor: pointer;
 }
 
 .logo-mark {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
+  display: block;
+  width: auto;
+  height: 40px;
+  max-width: 72px;
   flex: 0 0 auto;
-  border-radius: 8px;
-  color: #1a1408;
-  background: linear-gradient(135deg, var(--admin-accent), #8a6d3b);
-  font-size: 16px;
-  font-weight: 700;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
 }
 
-.is-light .logo-mark {
-  color: #ffffff;
+.logo-mark--dark {
+  display: none;
 }
 
-.logo-copy {
-  display: flex;
+html[data-theme="light"] .logo-mark--light {
+  display: none;
+}
+
+html[data-theme="light"] .logo-mark--dark {
+  display: block;
+}
+
+.logo-text {
+  display: inline-flex;
   flex-direction: column;
-  line-height: 1.25;
+  align-items: flex-start;
+  gap: 4px;
+  line-height: 1;
 }
 
-.logo-copy strong {
-  color: var(--admin-text);
-  font-size: 16px;
+.logo-cn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.logo-text small {
+  display: block;
+  color: var(--text-secondary);
+  font-family: "Times New Roman", Georgia, "Noto Serif", serif;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 1px;
+  font-style: italic;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.logo-copy small {
-  margin-top: 2px;
-  color: var(--admin-text-muted);
-  font-size: 10px;
-  letter-spacing: 2px;
+.logo-text strong {
+  font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.logo-text em {
+  font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+  font-style: normal;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5bb49f;
+}
+
+html[data-theme="light"] .logo-text em {
+  color: #1f7a68;
 }
 
 .sidebar-menu {
@@ -1058,7 +1101,8 @@ watch(
 </style>
 
 <style>
-.admin-tool-dialog {
+.el-dialog.admin-tool-dialog {
+  --el-dialog-bg-color: var(--admin-panel);
   --tool-panel: var(--admin-panel, var(--el-bg-color));
   --tool-panel-2: var(--admin-panel-hover, var(--el-fill-color-light));
   --tool-text: var(--admin-text, var(--el-text-color-primary));
