@@ -92,8 +92,20 @@ const resetFilters = () => {
       <el-header class="header">
         <div class="nav-container">
           <div class="logo">
-            <span class="logo-mark">壁</span>
-            <span>壁屿</span>
+            <img
+              class="logo-mark logo-mark--light"
+              src="@/assets/moyun-logo-light.png"
+              alt="墨云壁纸"
+            />
+            <img
+              class="logo-mark logo-mark--dark"
+              src="@/assets/moyun-logo.png"
+              alt="墨云壁纸"
+            />
+            <span class="logo-text">
+              <span class="logo-cn"><strong>墨云</strong><em>壁纸</em></span>
+              <small>MOYUN WALLPAPER</small>
+            </span>
           </div>
 
           <ul class="nav-menu">
@@ -352,25 +364,82 @@ const resetFilters = () => {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 9px;
-  padding: 5px 14px 5px 6px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
+  gap: 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   color: var(--logo-text-color);
-  background: var(--logo-bg-color);
-  font-size: 16px;
+  background: transparent;
+}
+
+.logo-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  line-height: 1;
+}
+
+.logo-cn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.logo-text small {
+  display: block;
+  color: var(--text-secondary);
+  font-family: "Times New Roman", Georgia, "Noto Serif", serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.logo-text strong {
+  font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.logo-text em {
+  font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
+  font-style: normal;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5bb49f;
+}
+
+html[data-theme="light"] .logo-text em {
+  color: #1f7a68;
 }
 
 .logo-mark {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  color: var(--logo-text1-color);
-  background: var(--logo-primary-color);
-  font-size: 13px;
-  font-weight: 800;
+  display: block;
+  width: auto;
+  height: 40px;
+  max-width: 72px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+.logo-mark--dark {
+  display: none;
+}
+
+html[data-theme="light"] .logo-mark--light {
+  display: none;
+}
+
+html[data-theme="light"] .logo-mark--dark {
+  display: block;
 }
 
 .nav-menu {

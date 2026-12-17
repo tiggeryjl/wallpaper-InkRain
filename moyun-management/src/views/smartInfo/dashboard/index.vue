@@ -55,8 +55,18 @@ const weather = ref({
 });
 
 const todayVisitTrend = {
-  labels: ["00时", "03时", "06时", "09时", "12时", "15时", "18时", "21时"],
-  data: [126, 88, 164, 388, 526, 492, 718, 634],
+  labels: [
+    "00:00",
+    "03:00",
+    "06:00",
+    "09:00",
+    "12:00",
+    "15:00",
+    "18:00",
+    "21:00",
+    "24:00",
+  ],
+  data: [126, 88, 164, 388, 526, 492, 718, 634, 452],
 };
 
 const visitTrend = {
@@ -519,9 +529,6 @@ onMounted(() => {
   border: 1px solid var(--admin-border);
   border-radius: 0;
   background: var(--admin-panel-soft);
-  transition:
-    transform 0.15s ease,
-    border-color 0.15s ease;
 }
 
 .stat-card:hover {
