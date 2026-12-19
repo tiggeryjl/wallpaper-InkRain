@@ -33,6 +33,106 @@ const clearMemo = () => {
 const calculator = reactive(useCalculator());
 const unitConverter = reactive(useUnitConverter());
 
+const visible = ref(false);
+const onlineMetrics = ref({
+  online: 58,
+  pv: 12846,
+  uv: 3268,
+  newUsers: 126,
+});
+const dayLabels = Array.from({ length: 24 }, (_, i) =>
+  String(i).padStart(2, "0"),
+);
+const daySeries = ref([
+  26, 18, 14, 11, 9, 12, 22, 41, 68, 84, 96, 112, 121, 108, 116, 132, 145,
+  152, 138, 126, 110, 92, 74, 58,
+]);
+const weekLabels = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+const weekSeries = ref([980, 1120, 1056, 1240, 1318, 1490, 1362]);
+const monthLabels = computed(() => {
+  const today = new Date();
+  const days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  return Array.from({ length: days }, (_, i) => String(i + 1));
+});
+const fixedMonthSeries = [
+  820, 864, 910, 978, 1010, 940, 1026, 1105, 1180, 1210, 1265, 1320, 1288,
+  1356, 1410, 1378, 1450, 1512, 1495, 1540, 1608, 1572, 1640, 1685, 1710,
+  1660, 1738, 1792, 1825, 1760, 1888,
+];
+const monthSeries = computed(() =>
+  fixedMonthSeries.slice(0, monthLabels.value.length),
+);
+const range = ref("day");
+const ranges = [
+  { key: "day", label: "今日" },
+  { key: "week", label: "本周" },
+  { key: "month", label: "本月" },
+];
+const metrics = computed(() => [
+  { label: "当前在线", value: onlineMetrics.value.online, unit: "人" },
+  { label: "今日访问", value: onlineMetrics.value.pv, unit: "次" },
+  { label: "今日访客", value: onlineMetrics.value.uv, unit: "人" },
+  { label: "今日新增", value: onlineMetrics.value.newUsers, unit: "人" },
+]);
+const metricText = (value) =>
+  value === null || value === undefined ? "—" : value;
+const series = computed(() => {
+  if (range.value === "week") return weekSeries.value;
+  if (range.value === "month") return monthSeries.value;
+  return daySeries.value;
+});
+const seriesLabels = computed(() => {
+  if (range.value === "week") return weekLabels;
+  if (range.value === "month") return monthLabels.value;
+  return dayLabels;
+});
+const dayMax = computed(() => Math.max(...daySeries.value, 1));
+const barHeight = (value) => {
+  if (!value) return "0%";
+  return `${Math.max(4, Math.round((value / dayMax.value) * 100))}%`;
+};
+const CHART = { width: 600, height: 180, padX: 18, padY: 26 };
+const points = computed(() => {
+  const count = series.value.length;
+  const max = Math.max(...series.value, 1);
+  const innerW = CHART.width - CHART.padX * 2;
+  const innerH = CHART.height - CHART.padY * 2;
+  return series.value.map((value, index) => ({
+    x:
+      CHART.padX +
+      (count === 1 ? innerW / 2 : (innerW / (count - 1)) * index),
+    y: CHART.padY + innerH - (value / max) * innerH,
+    value,
+  }));
+});
+const linePoints = computed(() =>
+  points.value.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "),
+);
+const lineDots = computed(() => {
+  const count = points.value.length;
+  const step = count > 12 ? Math.ceil(count / 10) : 1;
+  return points.value.filter((_, i) => i % step === 0 || i === count - 1);
+});
+const valueFontSize = computed(() => (series.value.length > 14 ? 7 : 9));
+const gridLines = [26, 58, 90, 122, 154];
+const axisLabels = computed(() => {
+  const labels = seriesLabels.value;
+  const count = labels.length;
+  const innerW = CHART.width - CHART.padX * 2;
+  return labels.map((text, i) => ({
+    text,
+    x:
+      CHART.padX +
+      (count === 1 ? innerW / 2 : (innerW / (count - 1)) * i),
+  }));
+});
+const axisFontSize = computed(() => {
+  const count = seriesLabels.value.length;
+  if (count > 24) return 7;
+  if (count > 12) return 8;
+  return 9;
+});
+
 const isDark = ref(getTheme() === "dark");
 
 const changeTheme = (theme, event) => {
@@ -42,6 +142,49 @@ const changeTheme = (theme, event) => {
       isDark.value = theme === "dark";
     },
   });
+};
+
+const passwordVisible = ref(false);
+const passwordForm = reactive({
+  oldPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+});
+
+const resetPasswordForm = () => {
+  passwordForm.oldPassword = "";
+  passwordForm.newPassword = "";
+  passwordForm.confirmPassword = "";
+};
+
+const submitPassword = async () => {
+  if (
+    !passwordForm.oldPassword ||
+    !passwordForm.newPassword ||
+    !passwordForm.confirmPassword
+  ) {
+    ElMessage.warning("请填写完整的密码信息");
+    return;
+  }
+  if (passwordForm.newPassword.length < 6) {
+    ElMessage.warning("新密码不能少于 6 位");
+    return;
+  }
+  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+    ElMessage.warning("两次输入的新密码不一致");
+    return;
+  }
+  try {
+    // const data = await changePasswordApi({ ...passwordForm });
+    passwordVisible.value = false;
+    ElMessage.success("密码修改成功");
+  } catch {
+    ElMessage.error("密码修改失败");
+  }
+};
+
+const logout = () => {
+  router.push("/login");
 };
 
 const menuGroups = [
@@ -151,9 +294,36 @@ const menuGroups = [
         icon: "M5 10v4h3l5 4V6l-5 4zM17 9a4 4 0 0 1 0 6",
       },
       {
-        title: "系统设置",
+        title: "网站管理",
         path: "/setting",
         icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2",
+      },
+    ],
+  },
+  {
+    key: "sysSecurity",
+    title: "安全管理",
+    icon: "M4 7h16M4 12h16M4 17h16M8 5v4M16 10v4M10 15v4",
+    children: [
+      {
+        title: "安全防护",
+        path: "/protection",
+        icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
+      },
+      {
+        title: "封禁管理",
+        path: "/ban",
+        icon: "M5 21V4M5 4h11l-2 3.5L16 11H5",
+      },
+      {
+        title: "安全日志",
+        path: "/safetyLog",
+        icon: "M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h8M8 12h8M8 16h5",
+      },
+      {
+        title: "回收站",
+        path: "/recycle",
+        icon: "M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6",
       },
     ],
   },
@@ -269,7 +439,12 @@ watch(
           >
             <Icon name="calculator" :size="19" />
           </button>
-          <button type="button" title="网站数据" aria-label="网站数据">
+          <button
+            type="button"
+            title="网站数据"
+            aria-label="网站数据"
+            @click="visible = true"
+          >
             <Icon name="chart" :size="19" />
           </button>
           <button type="button" title="首页预览" aria-label="首页预览">
@@ -348,13 +523,33 @@ watch(
                 <Icon :name="isDark ? 'sun' : 'moon'" :size="17" />
               </button>
 
-              <div class="profile">
-                <span class="avatar">管</span>
-                <span class="profile-meta">
-                  <strong>管理员</strong>
-                  <small>超级管理员</small>
-                </span>
-              </div>
+              <el-dropdown
+                trigger="click"
+                placement="bottom-end"
+                popper-class="admin-profile-dropdown"
+              >
+                <div class="profile">
+                  <img
+                    class="avatar"
+                    src="https://picsum.photos/64/65"
+                    alt="管理员头像"
+                  />
+                  <span class="profile-meta">
+                    <strong>管理员</strong>
+                    <small>超级管理员</small>
+                  </span>
+                </div>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item @click="passwordVisible = true"
+                      >修改密码</el-dropdown-item
+                    >
+                    <el-dropdown-item divided @click="logout"
+                      >退出登录</el-dropdown-item
+                    >
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
             </div>
           </div>
         </el-header>
@@ -518,6 +713,154 @@ watch(
         </div>
         <div class="unit-formula">{{ unitConverter.formula }}</div>
       </div>
+    </el-dialog>
+
+    <el-dialog
+      v-model="visible"
+      title="网站数据"
+      width="760px"
+      align-center
+      class="admin-tool-dialog site-stats-dialog"
+    >
+      <div class="stats">
+        <div class="metric-grid">
+          <div v-for="item in metrics" :key="item.label" class="metric">
+            <span class="metric-label">{{ item.label }}</span>
+            <strong class="metric-value">{{ metricText(item.value) }}</strong>
+            <span
+              v-if="item.value !== null && item.value !== undefined"
+              class="metric-unit"
+            >
+              {{ item.unit }}
+            </span>
+          </div>
+        </div>
+
+        <div class="block-title">分段在线人数</div>
+        <div class="bars">
+          <div v-for="(label, i) in dayLabels" :key="label" class="bar-cell">
+            <div class="bar-track">
+              <div
+                class="bar"
+                :style="{ height: barHeight(daySeries[i]) }"
+                :title="
+                  daySeries[i] ? `${label}:00 在线 ${daySeries[i]} 人` : ''
+                "
+              ></div>
+            </div>
+            <span class="bar-label" :class="{ hide: i % 2 !== 0 }">{{
+              label
+            }}</span>
+          </div>
+        </div>
+
+        <div class="block-head">
+          <span class="block-title">在线趋势</span>
+          <div class="range-switch">
+            <button
+              v-for="item in ranges"
+              :key="item.key"
+              type="button"
+              :class="{ active: range === item.key }"
+              @click="range = item.key"
+            >
+              {{ item.label }}
+            </button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg
+            class="line-chart"
+            viewBox="0 0 600 180"
+            role="img"
+            aria-label="在线人数趋势"
+          >
+            <line
+              v-for="y in gridLines"
+              :key="y"
+              x1="18"
+              :y1="y"
+              x2="582"
+              :y2="y"
+              class="grid"
+            />
+            <polyline v-if="points.length" :points="linePoints" class="line" />
+            <circle
+              v-for="(p, i) in lineDots"
+              :key="i"
+              :cx="p.x"
+              :cy="p.y"
+              r="2.4"
+              class="dot"
+            />
+            <text
+              v-for="(p, i) in points"
+              :key="`v-${i}`"
+              :x="p.x"
+              :y="p.y - 6"
+              :font-size="valueFontSize"
+              text-anchor="middle"
+              class="point-value"
+            >
+              {{ p.value }}
+            </text>
+            <text
+              v-for="(item, i) in axisLabels"
+              :key="`a-${i}`"
+              :x="item.x"
+              y="175"
+              :font-size="axisFontSize"
+              text-anchor="middle"
+              class="axis-label"
+            >
+              {{ item.text }}
+            </text>
+          </svg>
+        </div>
+      </div>
+    </el-dialog>
+
+    <el-dialog
+      v-model="passwordVisible"
+      title="修改密码"
+      width="440px"
+      align-center
+      class="admin-tool-dialog password-dialog"
+      @closed="resetPasswordForm"
+    >
+      <el-form :model="passwordForm" label-width="88px">
+        <el-form-item label="旧密码">
+          <el-input
+            v-model="passwordForm.oldPassword"
+            type="password"
+            show-password
+            autocomplete="current-password"
+            placeholder="请输入旧密码"
+          />
+        </el-form-item>
+        <el-form-item label="新密码">
+          <el-input
+            v-model="passwordForm.newPassword"
+            type="password"
+            show-password
+            autocomplete="new-password"
+            placeholder="请输入新密码"
+          />
+        </el-form-item>
+        <el-form-item label="确认密码">
+          <el-input
+            v-model="passwordForm.confirmPassword"
+            type="password"
+            show-password
+            autocomplete="new-password"
+            placeholder="请再次输入新密码"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="passwordVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitPassword">确认修改</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -911,23 +1254,21 @@ html[data-theme="light"] .logo-text em {
   gap: 10px;
   padding: 4px 12px 4px 4px;
   border-radius: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.profile:hover {
+  background: var(--admin-hover);
 }
 
 .avatar {
   width: 32px;
   height: 32px;
-  display: grid;
-  place-items: center;
+  display: block;
   flex: 0 0 auto;
   border-radius: 50%;
-  color: #1a1408;
-  background: linear-gradient(135deg, var(--admin-accent), #8a6d3b);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.is-light .avatar {
-  color: #ffffff;
+  object-fit: cover;
 }
 
 .profile-meta {
@@ -1098,6 +1439,186 @@ html[data-theme="light"] .logo-text em {
     transition: none;
   }
 }
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.metric {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-panel-hover);
+}
+
+.metric-label {
+  flex: 0 0 100%;
+  color: var(--admin-text-muted);
+  font-size: 11px;
+}
+
+.metric-value {
+  color: var(--admin-text);
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-unit {
+  color: var(--admin-text-muted);
+  font-size: 11px;
+}
+
+.block-title {
+  color: var(--admin-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 120px;
+}
+
+.bar-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  min-width: 0;
+}
+
+.bar-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  background: var(--admin-panel-hover);
+}
+
+.bar {
+  width: 100%;
+  background: var(--admin-accent);
+  opacity: 0.85;
+  transition: height 0.3s ease;
+}
+
+.bar:hover {
+  opacity: 1;
+}
+
+.bar-label {
+  color: var(--admin-text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-label.hide {
+  visibility: hidden;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.range-switch {
+  display: flex;
+  border: 1px solid var(--admin-border);
+}
+
+.range-switch button {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  color: var(--admin-text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.range-switch button + button {
+  border-left: 1px solid var(--admin-border);
+}
+
+.range-switch button.active {
+  color: var(--admin-accent);
+  background: var(--admin-accent-soft);
+  font-weight: 600;
+}
+
+.chart-wrap {
+  padding: 10px 10px 6px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-panel-hover);
+}
+
+.line-chart {
+  display: block;
+  width: 100%;
+  height: 170px;
+}
+
+.grid {
+  stroke: var(--admin-border);
+  stroke-width: 1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--admin-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--admin-accent);
+}
+
+.point-value {
+  fill: var(--admin-text-secondary);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.axis-label {
+  fill: var(--admin-text-muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bars {
+    gap: 3px;
+    height: 96px;
+  }
+}
 </style>
 
 <style>
@@ -1200,6 +1721,42 @@ html[data-theme="light"] .logo-text em {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 16px;
+}
+
+.password-dialog .el-form-item__label {
+  color: var(--tool-text-2);
+}
+
+.el-dropdown__popper.admin-profile-dropdown {
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 0;
+  background: var(--admin-panel-hover);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.admin-profile-dropdown .el-dropdown-menu {
+  border-radius: 0;
+  background: transparent;
+}
+
+.admin-profile-dropdown .el-dropdown-menu__item {
+  border-radius: 0;
+  color: var(--admin-text-secondary);
+  font-size: 13px;
+}
+
+.admin-profile-dropdown .el-dropdown-menu__item:not(.is-disabled):hover,
+.admin-profile-dropdown .el-dropdown-menu__item:not(.is-disabled):focus {
+  color: var(--admin-text);
+  background: var(--admin-hover);
+}
+
+.admin-profile-dropdown .el-dropdown-menu__item--divided {
+  margin-top: 6px;
+}
+
+.admin-profile-dropdown .el-dropdown-menu__item--divided::before {
+  background: var(--admin-border);
 }
 
 .calculator-dialog {
