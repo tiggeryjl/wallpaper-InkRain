@@ -67,8 +67,7 @@ const reset = () => {
 };
 
 const goUpload = () => {
-  // router.push("/upload");
-  ElMessage.success("需跳转上传页");
+  router.push("/uploadInfo");
 };
 
 const openDetail = (row) => {
@@ -162,7 +161,7 @@ const batchRemove = async () => {
         <el-button :disabled="!selectedRows.length" @click="batchRemove">
           批量删除
         </el-button>
-        <el-button type="primary" @click="goUpload">＋ 上传壁纸</el-button>
+        <el-button type="primary" @click="goUpload">＋ 发布帖子</el-button>
       </div>
 
       <el-table

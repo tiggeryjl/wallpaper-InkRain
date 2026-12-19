@@ -7,6 +7,7 @@ import WallpaperListView from "@/views/wallpaper/list/index.vue";
 import CategoryView from "@/views/wallpaper/category/index.vue";
 import TagView from "@/views/wallpaper/tag/index.vue";
 import CommunityView from "@/views/wallpaper/community/index.vue";
+import UploadInfoView from "@/views/wallpaper/UploadInfo.vue";
 import UserView from "@/views/user/index.vue";
 import CommentView from "@/views/review/comment/index.vue";
 import ReportView from "@/views/review/report/index.vue";
@@ -16,6 +17,10 @@ import RoleView from "@/views/sys/role/index.vue";
 import MenuView from "@/views/sys/menu/index.vue";
 import NoticeView from "@/views/sysSetting/notice/index.vue";
 import SettingView from "@/views/sysSetting/setting/index.vue";
+import ProtectionView from "@/views/security/protection/index.vue";
+import BanView from "@/views/security/ban/index.vue";
+import SafetyLogView from "@/views/security/safetyLog/index.vue";
+import RecycleView from "@/views/security/recycle/index.vue";
 import PayView from "@/views/account/pay/index.vue";
 
 const router = createRouter({
@@ -37,6 +42,7 @@ const router = createRouter({
         { path: "category", name: "category", component: CategoryView },
         { path: "tag", name: "tag", component: TagView },
         { path: "community", name: "community", component: CommunityView },
+        { path: "uploadInfo", name: "uploadInfo", component: UploadInfoView },
         { path: "user", name: "user", component: UserView },
         { path: "comment", name: "comment", component: CommentView },
         { path: "report", name: "report", component: ReportView },
@@ -46,6 +52,10 @@ const router = createRouter({
         { path: "menu", name: "menu", component: MenuView },
         { path: "notice", name: "notice", component: NoticeView },
         { path: "setting", name: "setting", component: SettingView },
+        { path: "protection", name: "protection", component: ProtectionView },
+        { path: "ban", name: "ban", component: BanView },
+        { path: "safetyLog", name: "safetyLog", component: SafetyLogView },
+        { path: "recycle", name: "recycle", component: RecycleView },
         { path: "pay", name: "pay", component: PayView },
       ],
     },
