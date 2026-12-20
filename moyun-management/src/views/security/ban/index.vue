@@ -102,12 +102,7 @@ const removeBan = async (row) => {
 
 <template>
   <section class="security-page">
-    <div class="card-title">
-      封禁管理
-      <span class="extra"
-        >统一管理 IP 地址和设备号，支持手动封禁、到期自动失效和解除封禁</span
-      >
-    </div>
+    <div class="card-title">封禁管理</div>
     <div class="table-toolbar">
       <el-input
         v-model="banKeyword"
@@ -227,6 +222,7 @@ const removeBan = async (row) => {
             v-model="banForm.reason"
             type="textarea"
             :rows="3"
+            resize="none"
             maxlength="200"
             show-word-limit
             placeholder="请填写封禁原因"
@@ -266,12 +262,6 @@ const removeBan = async (row) => {
   color: var(--admin-text);
   font-size: 15px;
   font-weight: 600;
-}
-
-.card-title .extra {
-  color: var(--admin-text-muted);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 .table-toolbar {

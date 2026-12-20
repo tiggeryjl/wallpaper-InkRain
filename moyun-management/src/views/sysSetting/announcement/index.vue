@@ -233,6 +233,7 @@ const remove = async (row) => {
             v-model="form.content"
             type="textarea"
             :rows="4"
+            resize="none"
             maxlength="300"
             show-word-limit
             placeholder="请输入公告内容"

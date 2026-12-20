@@ -196,7 +196,7 @@ getRoleList();
 <template>
   <section class="role-container">
     <div class="search-bar">
-      <el-form-item label="昵称">
+      <el-form-item>
         <el-input
           v-model="queryParams.roleName"
           placeholder="角色名称"
@@ -318,7 +318,7 @@ getRoleList();
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="roleForm.remark" type="textarea" />
+          <el-input v-model="roleForm.remark" type="textarea" resize="none" />
         </el-form-item>
       </el-form>
       <template #footer>
