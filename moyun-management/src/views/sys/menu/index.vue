@@ -454,10 +454,7 @@ const submitMenu = async () => {
             @click="openEditDialog(row)"
             >编辑</a
           >
-          <a
-            class="hd-link"
-            v-perm="'sys:menu:add'"
-            @click="openAddChild(row)"
+          <a class="hd-link" v-perm="'sys:menu:add'" @click="openAddChild(row)"
             >新增下级</a
           >
           <a
@@ -567,7 +564,7 @@ const submitMenu = async () => {
 <style scoped>
 .menu-page {
   min-height: 100%;
-  padding: 20px;
+  padding: 0px 20px;
   box-sizing: border-box;
   background: var(--admin-panel-soft);
 }

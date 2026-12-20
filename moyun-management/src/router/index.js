@@ -15,13 +15,15 @@ import CalendarView from "@/views/sysLog/calendar/index.vue";
 import OperLogView from "@/views/sysLog/operlog/index.vue";
 import RoleView from "@/views/sys/role/index.vue";
 import MenuView from "@/views/sys/menu/index.vue";
-import NoticeView from "@/views/sysSetting/notice/index.vue";
+import AnnouncementView from "@/views/sysSetting/announcement/index.vue";
 import SettingView from "@/views/sysSetting/setting/index.vue";
 import ProtectionView from "@/views/security/protection/index.vue";
 import BanView from "@/views/security/ban/index.vue";
 import SafetyLogView from "@/views/security/safetyLog/index.vue";
 import RecycleView from "@/views/security/recycle/index.vue";
 import PayView from "@/views/account/pay/index.vue";
+import NoticeCenterView from "@/views/NoticeCenter/notice/index.vue";
+import EmailView from "@/views/NoticeCenter/email/index.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -50,13 +52,19 @@ const router = createRouter({
         { path: "operlog", name: "operlog", component: OperLogView },
         { path: "role", name: "role", component: RoleView },
         { path: "menu", name: "menu", component: MenuView },
-        { path: "notice", name: "notice", component: NoticeView },
+        {
+          path: "announcement",
+          name: "announcement",
+          component: AnnouncementView,
+        },
         { path: "setting", name: "setting", component: SettingView },
         { path: "protection", name: "protection", component: ProtectionView },
         { path: "ban", name: "ban", component: BanView },
         { path: "safetyLog", name: "safetyLog", component: SafetyLogView },
         { path: "recycle", name: "recycle", component: RecycleView },
         { path: "pay", name: "pay", component: PayView },
+        { path: "notice", name: "notice", component: NoticeCenterView },
+        { path: "email", name: "email", component: EmailView },
       ],
     },
     { path: "/login", name: "login", component: LoginView },
