@@ -47,9 +47,7 @@ const clearLogs = async () => {
 
 <template>
   <section class="security-page">
-    <div class="card-title">
-      安全操作日志<span class="extra">记录防护配置、封禁和解封操作</span>
-    </div>
+    <div class="card-title">安全操作日志</div>
     <div class="table-toolbar">
       <el-input
         v-model="logKeyword"
@@ -113,12 +111,6 @@ const clearLogs = async () => {
   color: var(--admin-text);
   font-size: 15px;
   font-weight: 600;
-}
-
-.card-title .extra {
-  color: var(--admin-text-muted);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 .table-toolbar {

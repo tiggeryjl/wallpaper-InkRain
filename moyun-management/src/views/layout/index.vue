@@ -44,8 +44,8 @@ const dayLabels = Array.from({ length: 24 }, (_, i) =>
   String(i).padStart(2, "0"),
 );
 const daySeries = ref([
-  26, 18, 14, 11, 9, 12, 22, 41, 68, 84, 96, 112, 121, 108, 116, 132, 145,
-  152, 138, 126, 110, 92, 74, 58,
+  26, 18, 14, 11, 9, 12, 22, 41, 68, 84, 96, 112, 121, 108, 116, 132, 145, 152,
+  138, 126, 110, 92, 74, 58,
 ]);
 const weekLabels = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 const weekSeries = ref([980, 1120, 1056, 1240, 1318, 1490, 1362]);
@@ -55,9 +55,9 @@ const monthLabels = computed(() => {
   return Array.from({ length: days }, (_, i) => String(i + 1));
 });
 const fixedMonthSeries = [
-  820, 864, 910, 978, 1010, 940, 1026, 1105, 1180, 1210, 1265, 1320, 1288,
-  1356, 1410, 1378, 1450, 1512, 1495, 1540, 1608, 1572, 1640, 1685, 1710,
-  1660, 1738, 1792, 1825, 1760, 1888,
+  820, 864, 910, 978, 1010, 940, 1026, 1105, 1180, 1210, 1265, 1320, 1288, 1356,
+  1410, 1378, 1450, 1512, 1495, 1540, 1608, 1572, 1640, 1685, 1710, 1660, 1738,
+  1792, 1825, 1760, 1888,
 ];
 const monthSeries = computed(() =>
   fixedMonthSeries.slice(0, monthLabels.value.length),
@@ -98,9 +98,7 @@ const points = computed(() => {
   const innerW = CHART.width - CHART.padX * 2;
   const innerH = CHART.height - CHART.padY * 2;
   return series.value.map((value, index) => ({
-    x:
-      CHART.padX +
-      (count === 1 ? innerW / 2 : (innerW / (count - 1)) * index),
+    x: CHART.padX + (count === 1 ? innerW / 2 : (innerW / (count - 1)) * index),
     y: CHART.padY + innerH - (value / max) * innerH,
     value,
   }));
@@ -121,9 +119,7 @@ const axisLabels = computed(() => {
   const innerW = CHART.width - CHART.padX * 2;
   return labels.map((text, i) => ({
     text,
-    x:
-      CHART.padX +
-      (count === 1 ? innerW / 2 : (innerW / (count - 1)) * i),
+    x: CHART.padX + (count === 1 ? innerW / 2 : (innerW / (count - 1)) * i),
   }));
 });
 const axisFontSize = computed(() => {
@@ -135,13 +131,9 @@ const axisFontSize = computed(() => {
 
 const isDark = ref(getTheme() === "dark");
 
-const changeTheme = (theme, event) => {
-  setTheme(theme, {
-    origin: event?.currentTarget,
-    onApply: () => {
-      isDark.value = theme === "dark";
-    },
-  });
+const changeTheme = (theme) => {
+  setTheme(theme);
+  isDark.value = theme === "dark";
 };
 
 const passwordVisible = ref(false);
@@ -234,6 +226,11 @@ const menuGroups = [
         path: "/user",
         icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0",
       },
+      {
+        title: "邮箱通知",
+        path: "/email",
+        icon: "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.5 7l8.5 6 8.5-6",
+      },
     ],
   },
   {
@@ -290,7 +287,7 @@ const menuGroups = [
     children: [
       {
         title: "公告管理",
-        path: "/notice",
+        path: "/announcement",
         icon: "M5 10v4h3l5 4V6l-5 4zM17 9a4 4 0 0 1 0 6",
       },
       {
@@ -504,6 +501,7 @@ watch(
                 type="button"
                 title="通知"
                 aria-label="通知"
+                @click="goto('/notice')"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -514,13 +512,18 @@ watch(
               </button>
 
               <button
-                class="icon-btn"
+                class="theme-switch"
+                :class="{ 'is-light': !isDark }"
                 type="button"
-                :title="isDark ? '切换到白色主题' : '切换到黑色主题'"
-                :aria-label="isDark ? '切换到白色主题' : '切换到黑色主题'"
-                @click="changeTheme(isDark ? 'light' : 'dark', $event)"
+                role="switch"
+                :aria-checked="isDark"
+                :title="isDark ? '切换浅色' : '切换深色'"
+                :aria-label="isDark ? '切换浅色' : '切换深色'"
+                @click="changeTheme(isDark ? 'light' : 'dark')"
               >
-                <Icon :name="isDark ? 'sun' : 'moon'" :size="17" />
+                <span class="theme-switch-thumb" aria-hidden="true">
+                  <Icon :name="isDark ? 'moon' : 'sun'" :size="13" />
+                </span>
               </button>
 
               <el-dropdown
@@ -1238,6 +1241,64 @@ html[data-theme="light"] .logo-text em {
   background: var(--admin-hover);
 }
 
+.theme-switch {
+  position: relative;
+  box-sizing: border-box;
+  width: 50px;
+  height: 28px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-panel-hover);
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.theme-switch:hover {
+  border-color: var(--admin-border-strong);
+  box-shadow: 0 0 20px var(--admin-accent-soft);
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    color 0.25s ease;
+}
+
+.theme-switch:not(.is-light) .theme-switch-thumb {
+  transform: translateX(20px);
+}
+
+.theme-switch.is-light {
+  background: var(--admin-panel);
+}
+
+.theme-switch.is-light .theme-switch-thumb {
+  color: var(--admin-accent);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+
+html.theme-switching .theme-switch-thumb {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    color 0.25s ease !important;
+}
+
 .bell-dot {
   position: absolute;
   top: 7px;
@@ -1402,6 +1463,20 @@ html[data-theme="light"] .logo-text em {
     height: 34px;
   }
 
+  .theme-switch {
+    width: 44px;
+    height: 26px;
+  }
+
+  .theme-switch-thumb {
+    width: 18px;
+    height: 18px;
+  }
+
+  .theme-switch:not(.is-light) .theme-switch-thumb {
+    transform: translateX(18px);
+  }
+
   .profile {
     padding: 2px;
   }
@@ -1435,7 +1510,9 @@ html[data-theme="light"] .logo-text em {
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .sidebar-tools button {
+  .sidebar-tools button,
+  .theme-switch,
+  .theme-switch-thumb {
     transition: none;
   }
 }

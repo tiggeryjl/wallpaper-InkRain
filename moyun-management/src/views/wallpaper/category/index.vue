@@ -154,7 +154,7 @@ const remove = async (row) => {
           <el-input v-model="form.slug" />
         </el-form-item>
         <el-form-item label="描述">
-          <el-input v-model="form.desc" type="textarea" :rows="2" />
+          <el-input v-model="form.desc" type="textarea" :rows="2" resize="none" />
         </el-form-item>
         <el-form-item label="状态">
           <el-switch

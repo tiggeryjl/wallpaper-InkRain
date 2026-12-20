@@ -140,65 +140,10 @@
 }
 
 html.theme-switching,
-html.theme-switching body,
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
-  animation: none !important;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: normal;
-}
-
-html[data-theme-transition="expand"]::view-transition-old(root) {
-  z-index: 1;
-  animation: none;
-}
-
-html[data-theme-transition="expand"]::view-transition-new(root) {
-  z-index: 2;
-  animation: admin-theme-expand 0.48s cubic-bezier(0.22, 0.78, 0.28, 1) both;
-}
-
-html[data-theme-transition="shrink"]::view-transition-old(root) {
-  z-index: 2;
-  animation: admin-theme-shrink 0.48s cubic-bezier(0.22, 0.78, 0.28, 1) both;
-}
-
-html[data-theme-transition="shrink"]::view-transition-new(root) {
-  z-index: 1;
-  animation: none;
-}
-
-@keyframes admin-theme-expand {
-  from {
-    clip-path: circle(
-      0 at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%)
-    );
-  }
-  to {
-    clip-path: circle(
-      var(--theme-radius, 150vmax) at var(--theme-origin-x, 50%)
-        var(--theme-origin-y, 50%)
-    );
-  }
-}
-
-@keyframes admin-theme-shrink {
-  from {
-    clip-path: circle(
-      var(--theme-radius, 150vmax) at var(--theme-origin-x, 50%)
-        var(--theme-origin-y, 50%)
-    );
-  }
-  to {
-    clip-path: circle(
-      0 at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%)
-    );
-  }
 }
 
 .layout .el-button {
