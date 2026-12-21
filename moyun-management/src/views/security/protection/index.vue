@@ -4,10 +4,30 @@ import { ElMessage } from "element-plus";
 import Icon from "@/components/icon/Icon.vue";
 
 const protections = ref([
-  { key: "loginLimit", title: "登录失败限制", description: "连续登录失败后暂时锁定账号", enabled: true },
-  { key: "rateLimit", title: "接口频率限制", description: "限制单个 IP 每分钟的请求次数", enabled: true },
-  { key: "botCheck", title: "异常访问检测", description: "识别并拦截高频异常访问", enabled: true },
-  { key: "uploadCheck", title: "上传内容检测", description: "拦截疑似违规或恶意文件", enabled: false },
+  {
+    key: "loginLimit",
+    title: "登录失败限制",
+    description: "连续登录失败后暂时锁定账号",
+    enabled: true,
+  },
+  {
+    key: "rateLimit",
+    title: "接口频率限制",
+    description: "限制单个 IP 每分钟的请求次数",
+    enabled: true,
+  },
+  {
+    key: "botCheck",
+    title: "异常访问检测",
+    description: "识别并拦截高频异常访问",
+    enabled: true,
+  },
+  {
+    key: "uploadCheck",
+    title: "上传内容检测",
+    description: "拦截疑似违规或恶意文件",
+    enabled: false,
+  },
 ]);
 
 const options = reactive({
@@ -48,23 +68,20 @@ const saveOptions = async () => {
       <div class="summary-item hd-card">
         <span class="summary-icon"><Icon name="shield" :size="20" /></span>
         <div>
-          <strong>{{ enabledCount }}/{{ protections.length }}</strong
+          <strong class="summary-ratio"
+            >{{ enabledCount }}<small>/{{ protections.length }}</small></strong
           ><span>已启用防护</span>
         </div>
       </div>
       <div class="summary-item hd-card">
-        <span class="summary-icon danger"
-          ><Icon name="flag" :size="20"
-        /></span>
+        <span class="summary-icon danger"><Icon name="flag" :size="20" /></span>
         <div>
           <strong>{{ ipBanCount }}</strong
           ><span>IP 封禁中</span>
         </div>
       </div>
       <div class="summary-item hd-card">
-        <span class="summary-icon danger"
-          ><Icon name="user" :size="20"
-        /></span>
+        <span class="summary-icon danger"><Icon name="user" :size="20" /></span>
         <div>
           <strong>{{ deviceBanCount }}</strong
           ><span>设备封禁中</span>
@@ -186,7 +203,14 @@ const saveOptions = async () => {
 .summary-item strong {
   display: block;
   color: var(--admin-text);
-  font-size: 20px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.summary-ratio small {
+  font-size: 16px;
+  font-weight: 400;
 }
 
 .summary-item span:last-child {

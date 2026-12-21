@@ -113,22 +113,6 @@ const markAllRead = () => {
 <template>
   <section class="admin-page notice-center-page">
     <div class="notice-shell">
-      <header class="notice-head">
-        <div>
-          <h1>通知中心</h1>
-          <p>集中查看系统公告、审核提醒、安全通知和账户消息</p>
-        </div>
-        <div class="head-actions">
-          <span class="unread-summary">
-            <i></i>
-            未读 {{ unreadCount }}
-          </span>
-          <el-button :disabled="!unreadCount" @click="markAllRead">
-            全部已读
-          </el-button>
-        </div>
-      </header>
-
       <div class="notice-layout">
         <aside class="notice-sidebar">
           <div class="sidebar-title">消息分类</div>
@@ -154,16 +138,32 @@ const markAllRead = () => {
               <h2>{{ currentCategory.label }}</h2>
               <p>共 {{ filteredNotifications.length }} 条通知</p>
             </div>
-            <el-input
-              v-model="keyword"
-              class="notice-search"
-              placeholder="搜索通知标题或内容"
-              clearable
-            >
-              <template #prefix>
-                <Icon name="search" :size="15" />
-              </template>
-            </el-input>
+            <div class="notice-toolbar-actions">
+              <el-input
+                v-model="keyword"
+                class="notice-search"
+                placeholder="搜索通知标题或内容"
+                clearable
+              >
+                <template #prefix>
+                  <Icon name="search" :size="15" />
+                </template>
+              </el-input>
+              <el-badge
+                class="unread-badge"
+                :value="unreadCount"
+                :hidden="!unreadCount"
+                :max="99"
+              >
+                <el-button
+                  size="small"
+                  :disabled="!unreadCount"
+                  @click="markAllRead"
+                >
+                  全部已读
+                </el-button>
+              </el-badge>
+            </div>
           </div>
 
           <div v-if="filteredNotifications.length" class="notice-list">
@@ -229,51 +229,6 @@ const markAllRead = () => {
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-.notice-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 20px 22px;
-  border: 1px solid var(--admin-border);
-  border-left: 3px solid var(--admin-accent);
-  background: var(--admin-panel-soft);
-}
-
-.notice-head h1 {
-  color: var(--admin-text);
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.notice-head p {
-  margin-top: 6px;
-  color: var(--admin-text-muted);
-  font-size: 12px;
-}
-
-.head-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.unread-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--admin-text-secondary);
-  font-size: 12px;
-}
-
-.unread-summary i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--admin-danger);
 }
 
 .notice-layout {
@@ -378,8 +333,26 @@ const markAllRead = () => {
   font-size: 11px;
 }
 
+.notice-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
 .notice-search {
   width: 240px;
+}
+
+.unread-badge :deep(.el-badge__content) {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 0;
+  color: #ffffff;
+  background: var(--admin-danger);
+  font-size: 10px;
+  line-height: 16px;
 }
 
 .notice-list {
@@ -592,10 +565,14 @@ const markAllRead = () => {
     padding: 12px;
   }
 
-  .notice-head,
   .notice-toolbar {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .notice-toolbar-actions {
+    width: 100%;
+    flex-wrap: wrap;
   }
 
   .notice-search {
