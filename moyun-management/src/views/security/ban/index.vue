@@ -102,7 +102,6 @@ const removeBan = async (row) => {
 
 <template>
   <section class="security-page">
-    <div class="card-title">封禁管理</div>
     <div class="table-toolbar">
       <el-input
         v-model="banKeyword"
@@ -252,16 +251,6 @@ const removeBan = async (row) => {
   padding: 18px;
   box-sizing: border-box;
   background: var(--admin-panel-soft);
-}
-
-.card-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  color: var(--admin-text);
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .table-toolbar {
