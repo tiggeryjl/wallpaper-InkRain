@@ -184,7 +184,7 @@ const resetFilters = () => {
               type="button"
               @click="goto('/login')"
             >
-              公告
+              消息
             </button>
 
             <button class="nav-login" type="button" @click="goto('/login')">

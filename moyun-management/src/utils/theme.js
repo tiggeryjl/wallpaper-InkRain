@@ -1,13 +1,17 @@
+import { ref } from "vue";
+
 const THEME_STORAGE_KEY = "theme";
 const SWITCHING_CLASS = "theme-switching";
 
 const normalizeTheme = (theme) => (theme === "light" ? "light" : "dark");
+export const currentTheme = ref("dark");
 
 const applyDocumentTheme = (theme) => {
   const root = document.documentElement;
   root.setAttribute("data-theme", theme);
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+  currentTheme.value = theme;
   return theme;
 };
 

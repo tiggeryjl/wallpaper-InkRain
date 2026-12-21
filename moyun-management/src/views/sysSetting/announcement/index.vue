@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { ElMessage } from "element-plus";
+import EditorView from "@/components/MyEditor.vue";
 
 const keyword = ref("");
 const typeFilter = ref("");
@@ -206,11 +207,16 @@ const remove = async (row) => {
     <el-dialog
       v-model="dialog"
       :title="editing ? '编辑公告' : '发布公告'"
-      width="520px"
+      width="960px"
       align-center
+      class="announcement-dialog"
     >
-      <el-form :model="form" label-width="80px">
-        <el-form-item label="标题">
+      <el-form
+        class="announcement-form"
+        :model="form"
+        label-position="top"
+      >
+        <el-form-item class="field-title" label="标题">
           <el-input
             v-model="form.title"
             maxlength="50"
@@ -218,7 +224,7 @@ const remove = async (row) => {
             placeholder="请输入公告标题"
           />
         </el-form-item>
-        <el-form-item label="类型">
+        <el-form-item class="field-type" label="类型">
           <el-select v-model="form.type" style="width: 100%">
             <el-option
               v-for="t in ['公告', '活动', '维护', '更新']"
@@ -228,27 +234,23 @@ const remove = async (row) => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="内容">
-          <el-input
-            v-model="form.content"
-            type="textarea"
-            :rows="4"
-            resize="none"
-            maxlength="300"
-            show-word-limit
-            placeholder="请输入公告内容"
-          />
+        <el-form-item class="field-content" label="内容">
+          <EditorView class="announcement-editor" v-model="form.content" />
         </el-form-item>
-        <el-form-item label="立即发布">
-          <el-switch
-            v-model="form.status"
-            active-value="已发布"
-            inactive-value="草稿"
-          />
-        </el-form-item>
-        <el-form-item label="置顶">
-          <el-switch v-model="form.pinned" />
-        </el-form-item>
+        <div class="announcement-options">
+          <span class="option-item">
+            <span>立即发布</span>
+            <el-switch
+              v-model="form.status"
+              active-value="已发布"
+              inactive-value="草稿"
+            />
+          </span>
+          <span class="option-item">
+            <span>置顶</span>
+            <el-switch v-model="form.pinned" />
+          </span>
+        </div>
       </el-form>
       <template #footer>
         <el-button @click="dialog = false">取消</el-button>
@@ -390,5 +392,221 @@ const remove = async (row) => {
 
 .hd-link.danger {
   color: var(--admin-danger);
+}
+</style>
+
+<style>
+.announcement-dialog {
+  max-width: calc(100vw - 40px);
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 0;
+  background: var(--admin-panel);
+}
+
+.announcement-dialog .el-dialog__header {
+  padding: 18px 24px;
+  margin: 0;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.announcement-dialog .el-dialog__title {
+  color: var(--admin-text);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.announcement-dialog .el-dialog__headerbtn {
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  color: var(--admin-text-muted);
+}
+
+.announcement-dialog .el-dialog__headerbtn:hover {
+  color: var(--admin-text);
+  background: var(--admin-hover);
+}
+
+.announcement-dialog .el-dialog__body {
+  max-height: calc(100vh - 150px);
+  padding: 20px 24px;
+  overflow-y: auto;
+  color: var(--admin-text);
+}
+
+.announcement-dialog .el-dialog__footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.announcement-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(180px, 0.7fr);
+  gap: 16px 20px;
+}
+
+.announcement-form .el-form-item {
+  margin: 0;
+}
+
+.announcement-form .el-form-item__label {
+  margin-bottom: 8px;
+  color: var(--admin-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.announcement-form .field-title,
+.announcement-form .field-type,
+.announcement-form .field-content {
+  grid-column: 1 / -1;
+}
+
+.announcement-options {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 20px;
+}
+
+.option-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--admin-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.announcement-form .el-input__wrapper,
+.announcement-form .el-select__wrapper {
+  background: var(--admin-panel-hover) !important;
+  box-shadow: 0 0 0 1px var(--admin-border) inset;
+}
+
+.announcement-dialog .announcement-editor {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 0;
+  background: var(--admin-panel-soft);
+  box-shadow: none;
+}
+
+.announcement-dialog .announcement-editor:hover,
+.announcement-dialog .announcement-editor:focus-within {
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 2px var(--admin-accent-soft);
+}
+
+.announcement-dialog .announcement-editor .editor-toolbar {
+  border-bottom: 1px solid var(--admin-border) !important;
+  background: var(--admin-panel-hover);
+}
+
+.announcement-dialog .announcement-editor .editor-content {
+  height: clamp(210px, 29vh, 300px) !important;
+  min-height: 180px;
+  overflow-y: auto !important;
+  background: var(--admin-panel-soft);
+}
+
+.announcement-dialog .announcement-editor .editor-content,
+.announcement-dialog .announcement-editor .w-e-text-container,
+.announcement-dialog .announcement-editor .w-e-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.announcement-dialog .announcement-editor .editor-content::-webkit-scrollbar,
+.announcement-dialog
+  .announcement-editor
+  .w-e-text-container::-webkit-scrollbar,
+.announcement-dialog .announcement-editor .w-e-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.announcement-dialog .announcement-editor .w-e-text-container {
+  color: var(--admin-text);
+  background: var(--admin-panel-soft) !important;
+}
+
+.announcement-dialog .announcement-editor .w-e-bar {
+  color: var(--admin-text-secondary);
+  background: var(--admin-panel-hover);
+}
+
+.announcement-dialog .announcement-editor .w-e-bar-item button {
+  color: var(--admin-text-secondary);
+}
+
+.announcement-dialog .el-button {
+  height: 36px;
+  border-radius: 0;
+  border-color: var(--admin-border);
+  color: var(--admin-text-secondary);
+  background: var(--admin-panel-hover);
+}
+
+.announcement-dialog .el-button:hover {
+  border-color: var(--admin-border-strong);
+  color: var(--admin-text);
+  background: var(--admin-hover);
+}
+
+.announcement-dialog .el-button--primary {
+  border-color: var(--admin-accent);
+  color: #1a1408;
+  background: var(--admin-accent);
+  font-weight: 600;
+}
+
+.announcement-dialog .el-button--primary:hover {
+  border-color: var(--admin-accent-hover);
+  color: #1a1408;
+  background: var(--admin-accent-hover);
+}
+
+[data-theme="light"] .announcement-dialog .el-button--primary,
+[data-theme="light"] .announcement-dialog .el-button--primary:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .announcement-dialog {
+    max-width: calc(100vw - 24px);
+  }
+
+  .announcement-dialog .el-dialog__header {
+    padding: 16px 18px;
+  }
+
+  .announcement-dialog .el-dialog__body {
+    max-height: calc(100vh - 132px);
+    padding: 16px 18px;
+  }
+
+  .announcement-dialog .el-dialog__footer {
+    padding: 12px 18px;
+  }
+
+  .announcement-form {
+    grid-template-columns: 1fr;
+  }
+
+  .announcement-form .field-content {
+    grid-column: auto;
+  }
+
+  .announcement-options {
+    gap: 16px;
+  }
 }
 </style>

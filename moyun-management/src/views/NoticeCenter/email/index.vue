@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
+import { currentTheme } from "@/utils/theme";
 
 const siteName = "墨云壁纸";
 const users = [
@@ -22,6 +23,7 @@ const templateId = ref(null);
 const sending = ref(false);
 const recipientSelectRef = ref(null);
 const bodyRef = ref(null);
+const previewFrameRef = ref(null);
 
 const onRecipientsChange = () => {
   recipientSelectRef.value?.blur?.();
@@ -97,6 +99,21 @@ const previewSubject = computed(
   () => applyVariables(subject.value, previewContext.value) || "（未填写主题）",
 );
 
+const getPreviewTheme = () => {
+  const theme =
+    document.documentElement.getAttribute("data-theme") === "light"
+      ? "light"
+      : "dark";
+  const styles = getComputedStyle(document.documentElement);
+
+  return {
+    theme,
+    background:
+      styles.getPropertyValue("--admin-panel-hover").trim() || "#1d222c",
+    color: styles.getPropertyValue("--admin-text").trim() || "#e8e6e1",
+  };
+};
+
 const escapeHtml = (text) =>
   String(text)
     .replace(/&/g, "&amp;")
@@ -106,12 +123,28 @@ const escapeHtml = (text) =>
 const previewHtml = computed(() => {
   const text =
     applyVariables(content.value, previewContext.value) || "（未填写正文）";
+  const { theme, background, color } = getPreviewTheme();
   const body = text
     .split("\n")
     .map((line) => `<p>${escapeHtml(line) || "&nbsp;"}</p>`)
     .join("");
-  return `<!doctype html><html style="background:transparent"><body style="margin:0;padding:24px;background:transparent;color:CanvasText;font:14px/1.8 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;">${body}</body></html>`;
+  return `<!doctype html><html style="background:${background};color-scheme:${theme}"><body style="margin:0;padding:24px;background:${background};color:${color};font:14px/1.8 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;">${body}</body></html>`;
 });
+
+const syncPreviewTheme = () => {
+  const frame = previewFrameRef.value;
+  const root = frame?.contentDocument?.documentElement;
+  const body = frame?.contentDocument?.body;
+  if (!root || !body) return;
+
+  const { theme, background, color } = getPreviewTheme();
+  root.style.background = background;
+  root.style.colorScheme = theme;
+  body.style.background = background;
+  body.style.color = color;
+};
+
+watch(currentTheme, syncPreviewTheme, { flush: "sync" });
 
 const isSignatureLine = (line) => /^\s*(——|--)/.test(line);
 
@@ -379,6 +412,14 @@ const pagedList = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value;
   return mailRecords.value.slice(start, start + pageSize.value);
 });
+const showRecords = ref(false);
+const handlePageScroll = ({ currentTarget }) => {
+  if (currentTarget.scrollTop > 0) showRecords.value = true;
+};
+const handlePageWheel = ({ deltaY }) => {
+  if (deltaY > 0) showRecords.value = true;
+};
+
 const recordStats = computed(() => {
   const total = mailRecords.value.length;
   const failed = mailRecords.value.filter(
@@ -432,7 +473,11 @@ const removeRecord = async (row) => {
 </script>
 
 <template>
-  <section class="admin-page">
+  <section
+    class="admin-page"
+    @scroll="handlePageScroll"
+    @wheel="handlePageWheel"
+  >
     <!-- 写邮件 -->
     <div class="hd-card">
       <div class="card-title">
@@ -547,9 +592,11 @@ const removeRecord = async (row) => {
           </div>
           <div class="preview-subject">{{ previewSubject }}</div>
           <iframe
+            ref="previewFrameRef"
             class="preview-frame"
             title="邮件效果预览"
             :srcdoc="previewHtml"
+            @load="syncPreviewTheme"
           ></iframe>
         </div>
       </div>
@@ -588,7 +635,7 @@ const removeRecord = async (row) => {
     </div>
 
     <!-- 发送记录 -->
-    <div class="hd-card hd-list-card">
+    <div v-if="showRecords" class="hd-card hd-list-card">
       <div class="card-title">
         发送记录
         <span class="extra">
