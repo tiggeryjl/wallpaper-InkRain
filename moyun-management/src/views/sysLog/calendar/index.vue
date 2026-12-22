@@ -1,136 +1,50 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, reactive, ref } from "vue";
+import { ElMessage } from "element-plus";
 import Icon from "@/components/icon/Icon.vue";
 
 const view = ref("month");
 const cursor = ref(new Date());
-const moduleFilter = ref("");
 const detailVisible = ref(false);
-const selectedLog = ref(null);
+const selectedActivity = ref(null);
 
-const weekNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
-const fixedLogs = [
+const activityList = ref([
   {
     id: 1,
-    module: "用户管理",
-    action: "禁用违规用户",
-    target: "用户：云端旅人",
-    user: "管理员",
-    time: "2026-12-19 09:20:15",
-    ip: "192.168.1.12",
-    location: "北京",
+    action: "圣诞壁纸专题展",
+    target: "征集圣诞主题壁纸，优秀作品进入首页专题展示",
+    time: "2026-12-25 00:00:00",
+    endTime: "2026-12-27 23:59:59",
+    noticeStart: "2026-12-24 09:00:00",
+    noticeEnd: "2026-12-25 00:00:00",
+    specialPeriod: "",
+    festival: "圣诞节",
+    remark: "投稿审核通过后自动进入专题",
+    specialFunctions: [],
+    benefits: ["赠送积分 100", "专属徽章：冬日限定"],
+    benefitConfig: {
+      points: true,
+      download: false,
+      signInLimit: false,
+      badge: true,
+      pointsValue: 100,
+      signInLimitValue: 100,
+      badgeName: "冬日限定",
+    },
+    specialConfig: {
+      noDownload: false,
+      grayPage: false,
+      stopUpload: false,
+      stopComment: false,
+      stopRegister: false,
+      closeShare: false,
+    },
   },
-  {
-    id: 2,
-    module: "壁纸管理",
-    action: "通过壁纸审核",
-    target: "壁纸：雾隐山谷",
-    user: "管理员",
-    time: "2026-12-19 10:05:32",
-    ip: "192.168.1.12",
-    location: "北京",
-  },
-  {
-    id: 3,
-    module: "评论管理",
-    action: "隐藏不当评论",
-    target: "评论 #1082",
-    user: "审核员",
-    time: "2026-12-19 11:16:08",
-    ip: "192.168.1.18",
-    location: "上海",
-  },
-  {
-    id: 4,
-    module: "系统设置",
-    action: "更新站点公告",
-    target: "公告：维护通知",
-    user: "管理员",
-    time: "2026-12-19 14:28:44",
-    ip: "192.168.1.12",
-    location: "北京",
-  },
-  {
-    id: 5,
-    module: "壁纸管理",
-    action: "下架重复壁纸",
-    target: "壁纸 #364",
-    user: "审核员",
-    time: "2026-12-19 16:42:19",
-    ip: "192.168.1.18",
-    location: "上海",
-  },
-  {
-    id: 6,
-    module: "用户管理",
-    action: "恢复用户状态",
-    target: "用户：山那",
-    user: "管理员",
-    time: "2026-12-18 09:12:03",
-    ip: "192.168.1.12",
-    location: "北京",
-  },
-  {
-    id: 7,
-    module: "评论管理",
-    action: "驳回评论审核",
-    target: "评论 #976",
-    user: "审核员",
-    time: "2026-12-18 13:35:27",
-    ip: "192.168.1.18",
-    location: "上海",
-  },
-  {
-    id: 8,
-    module: "系统设置",
-    action: "保存基础设置",
-    target: "站点配置",
-    user: "管理员",
-    time: "2026-12-18 15:48:51",
-    ip: "192.168.1.12",
-    location: "北京",
-  },
-  {
-    id: 9,
-    module: "壁纸管理",
-    action: "上传壁纸",
-    target: "壁纸：海岸日落",
-    user: "创作者",
-    time: "2026-12-17 10:22:14",
-    ip: "192.168.1.31",
-    location: "杭州",
-  },
-  {
-    id: 10,
-    module: "评论管理",
-    action: "恢复隐藏评论",
-    target: "评论 #846",
-    user: "审核员",
-    time: "2026-12-17 16:08:36",
-    ip: "192.168.1.18",
-    location: "上海",
-  },
-  {
-    id: 11,
-    module: "用户管理",
-    action: "修改用户角色",
-    target: "用户：星野",
-    user: "管理员",
-    time: "2026-12-16 11:14:09",
-    ip: "192.168.1.12",
-    location: "北京",
-  },
-  {
-    id: 12,
-    module: "系统设置",
-    action: "清理系统缓存",
-    target: "缓存清理",
-    user: "系统",
-    time: "2026-12-16 18:30:45",
-    ip: "127.0.0.1",
-    location: "本机",
-  },
-];
+]);
+
+const weekNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+const MONTH_MAX_LANES = 3;
+const WEEK_MAX_LANES = 10;
 
 const pad = (value) => String(value).padStart(2, "0");
 const dateKey = (date) =>
@@ -142,29 +56,509 @@ const parseTime = (value) => {
   const [hour, minute, second] = time.split(":").map(Number);
   return new Date(year, month - 1, day, hour, minute, second);
 };
+const normalizeDay = (date) => {
+  const value = new Date(date);
+  value.setHours(0, 0, 0, 0);
+  return value;
+};
+const getActivityDateKeys = (startTime, endTime) => {
+  const start = normalizeDay(parseTime(startTime));
+  const end = normalizeDay(parseTime(endTime || startTime));
+  const keys = [];
+  const day = new Date(start);
+  let guard = 0;
+  while (day <= end && guard < 366) {
+    keys.push(dateKey(day));
+    day.setDate(day.getDate() + 1);
+    guard += 1;
+  }
+  return keys;
+};
+const activityCoversDate = (item, key) => {
+  const start = dateKey(parseTime(item.time));
+  const end = dateKey(parseTime(item.endTime || item.time));
+  return key >= start && key <= end;
+};
+const findOverlapDate = (startTime, endTime, excludeId) =>
+  getActivityDateKeys(startTime, endTime).find(
+    (key) =>
+      activityList.value.filter(
+        (item) => item.id !== excludeId && activityCoversDate(item, key),
+      ).length >= MONTH_MAX_LANES,
+  );
 
-const allLogs = fixedLogs.map((item) => {
-  const date = parseTime(item.time);
-  return { ...item, date, key: dateKey(date) };
-});
-const modules = [...new Set(fixedLogs.map((item) => item.module))];
-
-const filteredLogs = computed(() =>
-  moduleFilter.value
-    ? allLogs.filter((item) => item.module === moduleFilter.value)
-    : allLogs,
+const allActivities = computed(() =>
+  activityList.value.map((item) => {
+    const date = parseTime(item.time);
+    return { ...item, date, key: dateKey(date) };
+  }),
 );
 
-const logsByDate = computed(() => {
+const activitiesByDate = computed(() => {
   const result = {};
-  filteredLogs.value.forEach((item) => {
-    if (!result[item.key]) result[item.key] = [];
-    result[item.key].push(item);
+  allActivities.value.forEach((item) => {
+    const start = new Date(item.date);
+    start.setHours(0, 0, 0, 0);
+    const end = item.endTime ? parseTime(item.endTime) : new Date(start);
+    end.setHours(0, 0, 0, 0);
+    if (end < start) end.setTime(start.getTime());
+    const day = new Date(start);
+    let guard = 0;
+    while (day <= end && guard < 366) {
+      const key = dateKey(day);
+      if (!result[key]) result[key] = [];
+      result[key].push(item);
+      day.setDate(day.getDate() + 1);
+      guard += 1;
+    }
   });
+  Object.values(result).forEach((list) =>
+    list.sort((a, b) => a.time.localeCompare(b.time)),
+  );
   return result;
 });
 
-const logsFor = (date) => logsByDate.value[dateKey(date)] || [];
+const activitiesFor = (date) => activitiesByDate.value[dateKey(date)] || [];
+
+const sortedActivities = computed(() =>
+  [...allActivities.value].sort((a, b) => {
+    const diff = a.time.localeCompare(b.time);
+    if (diff !== 0) return diff;
+    return (b.endTime || b.time).localeCompare(a.endTime || a.time);
+  }),
+);
+
+const activityVisible = ref(false);
+const activityForm = reactive({
+  action: "",
+  target: "",
+  time: "",
+  endTime: "",
+  noticeStart: "",
+  noticeEnd: "",
+  specialPeriod: "",
+  festival: "",
+  remark: "",
+});
+const festivalOptions = [
+  "元旦",
+  "春节",
+  "元宵节",
+  "清明节",
+  "端午节",
+  "七夕",
+  "中秋节",
+  "国庆节",
+  "重阳节",
+  "圣诞节",
+];
+const festivalDefs = {
+  元旦: { month: 1, day: 1, days: 1 },
+  春节: {
+    dates: { 2025: "2025-01-29", 2026: "2026-02-17", 2027: "2027-02-06" },
+    days: 7,
+  },
+  元宵节: {
+    dates: { 2025: "2025-02-12", 2026: "2026-03-03", 2027: "2027-02-20" },
+    days: 1,
+  },
+  清明节: { month: 4, day: 4, days: 3 },
+  端午节: {
+    dates: { 2025: "2025-05-31", 2026: "2026-06-19", 2027: "2027-06-09" },
+    days: 1,
+  },
+  七夕: {
+    dates: { 2025: "2025-08-29", 2026: "2026-08-19", 2027: "2027-08-08" },
+    days: 1,
+  },
+  中秋节: {
+    dates: { 2025: "2025-10-06", 2026: "2026-09-25", 2027: "2027-09-15" },
+    days: 1,
+  },
+  国庆节: { month: 10, day: 1, days: 7 },
+  重阳节: {
+    dates: { 2025: "2025-10-29", 2026: "2026-10-18", 2027: "2027-10-08" },
+    days: 1,
+  },
+  圣诞节: { month: 12, day: 25, days: 1 },
+};
+const resolveFestivalDate = (def) => {
+  const cursorDay = new Date(cursor.value);
+  cursorDay.setHours(0, 0, 0, 0);
+  const year = cursorDay.getFullYear();
+  if (def.dates) {
+    const years = Object.keys(def.dates)
+      .map(Number)
+      .sort((a, b) => a - b);
+    const targetYear = years.find((y) => y >= year) || years[years.length - 1];
+    const [y, m, d] = def.dates[targetYear].split("-").map(Number);
+    const date = new Date(y, m - 1, d);
+    if (date >= cursorDay) return date;
+    const next = years.find((item) => item > targetYear);
+    if (next) {
+      const [ny, nm, nd] = def.dates[next].split("-").map(Number);
+      return new Date(ny, nm - 1, nd);
+    }
+    return date;
+  }
+  let date = new Date(year, def.month - 1, def.day);
+  if (date < cursorDay) date = new Date(year + 1, def.month - 1, def.day);
+  return date;
+};
+const onFestivalChange = (value) => {
+  const titleIsPreset =
+    !activityForm.action.trim() ||
+    festivalOptions.includes(activityForm.action.trim()) ||
+    specialPeriods.some(
+      (preset) => preset.value === activityForm.action.trim(),
+    );
+  if (!value) return;
+  if (titleIsPreset) activityForm.action = value;
+  const def = festivalDefs[value];
+  if (!def) return;
+  const startDate = resolveFestivalDate(def);
+  const endDate = new Date(startDate);
+  endDate.setDate(startDate.getDate() + def.days - 1);
+  const prev = new Date(startDate);
+  prev.setDate(prev.getDate() - 1);
+  const startKey = dateKey(startDate);
+  const endKey = dateKey(endDate);
+  activityForm.time = `${startKey} 00:00:00`;
+  activityForm.endTime = `${endKey} 23:59:59`;
+  activityForm.noticeStart = `${dateKey(prev)} 00:00:00`;
+  activityForm.noticeEnd = `${startKey} 00:00:00`;
+};
+const specialPeriods = [
+  {
+    value: "国家公祭日",
+    month: 12,
+    startDay: 13,
+    endDay: 13,
+    target: "国家公祭日，全站不开放下载并切换为灰色页面",
+    functions: ["noDownload", "grayPage", "stopComment"],
+  },
+  {
+    value: "清明节",
+    month: 4,
+    startDay: 4,
+    endDay: 6,
+    target: "清明节期间，全站暂停下载",
+    functions: ["noDownload", "stopComment"],
+  },
+  {
+    value: "全国哀悼日",
+    month: null,
+    startDay: null,
+    endDay: null,
+    target: "全国哀悼日，全站不开放下载并切换为灰色页面",
+    functions: [
+      "noDownload",
+      "grayPage",
+      "stopComment",
+      "stopRegister",
+      "closeShare",
+    ],
+  },
+];
+const specialFunctionOptions = [
+  {
+    key: "noDownload",
+    label: "不开放下载",
+    desc: "活动期间关闭站内壁纸下载入口",
+  },
+  {
+    key: "grayPage",
+    label: "页面变灰",
+    desc: "活动期间站点页面整体切换为灰色",
+  },
+  {
+    key: "stopUpload",
+    label: "暂停上传",
+    desc: "活动期间暂停用户上传新壁纸",
+  },
+  {
+    key: "stopComment",
+    label: "暂停评论",
+    desc: "活动期间关闭站内评论功能",
+  },
+  {
+    key: "stopRegister",
+    label: "暂停新用户注册",
+    desc: "活动期间关闭新用户注册入口",
+  },
+  {
+    key: "closeShare",
+    label: "关闭分享与外链访问",
+    desc: "活动期间禁用分享功能并限制外链访问",
+  },
+];
+const specialForm = reactive({
+  noDownload: false,
+  grayPage: false,
+  stopUpload: false,
+  stopComment: false,
+  stopRegister: false,
+  closeShare: false,
+});
+
+const onSpecialPeriodChange = (value) => {
+  const item = specialPeriods.find((preset) => preset.value === value);
+  if (!item) {
+    specialFunctionOptions.forEach((option) => {
+      specialForm[option.key] = false;
+    });
+    return;
+  }
+  const year = cursor.value.getFullYear();
+  const cursorDay = new Date(cursor.value);
+  cursorDay.setHours(0, 0, 0, 0);
+  let startDate;
+  let endDate;
+  if (item.month) {
+    startDate = new Date(year, item.month - 1, item.startDay);
+    if (startDate < cursorDay) startDate.setFullYear(year + 1);
+    endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + (item.endDay - item.startDay));
+  } else {
+    startDate = new Date(cursorDay);
+    endDate = new Date(cursorDay);
+  }
+  const startKey = dateKey(startDate);
+  const endKey = dateKey(endDate);
+  const prev = new Date(startDate);
+  prev.setDate(prev.getDate() - 1);
+  const titleIsPreset = specialPeriods.some(
+    (preset) => preset.value === activityForm.action.trim(),
+  );
+  if (!activityForm.action.trim() || titleIsPreset) {
+    activityForm.action = item.value;
+  }
+  const contentIsPreset = specialPeriods.some(
+    (preset) => preset.target === activityForm.target.trim(),
+  );
+  if (!activityForm.target.trim() || contentIsPreset) {
+    activityForm.target = item.target;
+  }
+  activityForm.time = `${startKey} 00:00:00`;
+  activityForm.endTime = `${endKey} 23:59:59`;
+  activityForm.noticeStart = `${dateKey(prev)} 00:00:00`;
+  activityForm.noticeEnd = `${startKey} 00:00:00`;
+  specialFunctionOptions.forEach((option) => {
+    specialForm[option.key] = item.functions.includes(option.key);
+  });
+};
+const benefitOptions = [
+  { key: "points", label: "赠送积分", desc: "活动期间向参与用户赠送积分" },
+  {
+    key: "download",
+    label: "下载无上限",
+    desc: "活动期间取消每日下载次数限制",
+  },
+  {
+    key: "signInLimit",
+    label: "签到积分上限",
+    desc: "提升活动期间每日签到可获得的积分上限",
+  },
+  { key: "badge", label: "专属徽章", desc: "为用户展示活动专属徽章" },
+];
+const benefitForm = reactive({
+  points: false,
+  download: false,
+  signInLimit: false,
+  badge: false,
+  pointsValue: 100,
+  signInLimitValue: 100,
+  badgeName: "",
+});
+
+const editingId = ref(null);
+const editingActivity = computed(
+  () =>
+    activityList.value.find((item) => item.id === editingId.value) || null,
+);
+const openActivityDialog = () => {
+  editingId.value = null;
+  const day = dateKey(cursor.value);
+  const prev = new Date(cursor.value);
+  prev.setDate(prev.getDate() - 1);
+  activityForm.action = "";
+  activityForm.target = "";
+  activityForm.noticeStart = `${dateKey(prev)} 09:00:00`;
+  activityForm.noticeEnd = `${day} 09:00:00`;
+  activityForm.time = `${day} 09:00:00`;
+  activityForm.endTime = `${day} 18:00:00`;
+  activityForm.specialPeriod = "";
+  activityForm.festival = "";
+  activityForm.remark = "";
+  specialForm.noDownload = false;
+  specialForm.grayPage = false;
+  specialForm.stopUpload = false;
+  specialForm.stopComment = false;
+  specialForm.stopRegister = false;
+  specialForm.closeShare = false;
+  benefitForm.points = false;
+  benefitForm.download = false;
+  benefitForm.signInLimit = false;
+  benefitForm.badge = false;
+  benefitForm.pointsValue = 100;
+  benefitForm.signInLimitValue = 100;
+  benefitForm.badgeName = "";
+  activityVisible.value = true;
+};
+
+const openEditDialog = (item) => {
+  editingId.value = item.id;
+  const startTime = item.time || "";
+  activityForm.action = item.action || "";
+  activityForm.target = item.target || "";
+  activityForm.time = startTime;
+  activityForm.endTime = item.endTime || startTime;
+  activityForm.noticeEnd = item.noticeEnd || startTime;
+  if (item.noticeStart) {
+    activityForm.noticeStart = item.noticeStart;
+  } else if (startTime) {
+    const startDate = parseTime(startTime);
+    const prev = new Date(startDate);
+    prev.setDate(prev.getDate() - 1);
+    activityForm.noticeStart = `${dateKey(prev)} ${startTime.slice(11)}`;
+  } else {
+    activityForm.noticeStart = "";
+  }
+  activityForm.specialPeriod = item.specialPeriod || "";
+  activityForm.festival = item.festival || "";
+  activityForm.remark = item.remark || "";
+  const bc = item.benefitConfig || {};
+  benefitForm.points = !!bc.points;
+  benefitForm.download = !!bc.download;
+  benefitForm.signInLimit = !!bc.signInLimit;
+  benefitForm.badge = !!bc.badge;
+  benefitForm.pointsValue = bc.pointsValue ?? 100;
+  benefitForm.signInLimitValue = bc.signInLimitValue ?? 100;
+  benefitForm.badgeName = bc.badgeName ?? "";
+  const sc = item.specialConfig || {};
+  specialFunctionOptions.forEach((option) => {
+    specialForm[option.key] = !!sc[option.key];
+  });
+  detailVisible.value = false;
+  activityVisible.value = true;
+};
+
+const submitActivity = () => {
+  const action = activityForm.action.trim();
+  if (!action) {
+    ElMessage.warning("请输入活动标题");
+    return;
+  }
+  const target = activityForm.target.trim();
+  if (!target) {
+    ElMessage.warning("请输入活动内容");
+    return;
+  }
+  if (!activityForm.time) {
+    ElMessage.warning("请选择活动起始时间");
+    return;
+  }
+  if (!activityForm.endTime) {
+    ElMessage.warning("请选择活动结束时间");
+    return;
+  }
+  if (parseTime(activityForm.endTime) <= parseTime(activityForm.time)) {
+    ElMessage.warning("结束时间需晚于起始时间");
+    return;
+  }
+  if (!activityForm.noticeStart) {
+    ElMessage.warning("请选择透知开始时间");
+    return;
+  }
+  if (!activityForm.noticeEnd) {
+    ElMessage.warning("请选择透知结束时间");
+    return;
+  }
+  if (
+    parseTime(activityForm.noticeEnd) <= parseTime(activityForm.noticeStart)
+  ) {
+    ElMessage.warning("透知结束时间需晚于开始时间");
+    return;
+  }
+  if (parseTime(activityForm.noticeEnd) > parseTime(activityForm.time)) {
+    ElMessage.warning("透知结束时间不能晚于活动起始时间");
+    return;
+  }
+  const overlapDate = findOverlapDate(
+    activityForm.time,
+    activityForm.endTime,
+    editingId.value,
+  );
+  if (overlapDate) {
+    ElMessage.warning(`${overlapDate} 已有 3 个重叠活动，请调整活动时间`);
+    return;
+  }
+  const benefits = [];
+  if (!activityForm.specialPeriod) {
+    if (benefitForm.points)
+      benefits.push(`赠送积分 ${benefitForm.pointsValue || 0}`);
+    if (benefitForm.download) benefits.push("下载无上限");
+    if (benefitForm.signInLimit)
+      benefits.push(`签到积分上限 ${benefitForm.signInLimitValue || 0}`);
+    if (benefitForm.badge)
+      benefits.push(
+        benefitForm.badgeName.trim()
+          ? `专属徽章：${benefitForm.badgeName.trim()}`
+          : "专属徽章",
+      );
+  }
+  const specialFunctions = activityForm.specialPeriod
+    ? specialFunctionOptions
+        .filter((option) => specialForm[option.key])
+        .map((option) => option.label)
+    : [];
+  const nextId = Math.max(0, ...activityList.value.map((item) => item.id)) + 1;
+  const activity = {
+    id: editingId.value ?? nextId,
+    action,
+    target,
+    time: activityForm.time,
+    endTime: activityForm.endTime,
+    noticeStart: activityForm.noticeStart,
+    noticeEnd: activityForm.noticeEnd,
+    specialPeriod: activityForm.specialPeriod || "",
+    festival: activityForm.festival || "",
+    remark: activityForm.remark.trim(),
+    specialFunctions,
+    benefits,
+    benefitConfig: { ...benefitForm },
+    specialConfig: { ...specialForm },
+  };
+  if (editingId.value !== null) {
+    const index = activityList.value.findIndex(
+      (item) => item.id === editingId.value,
+    );
+    if (index !== -1) activityList.value[index] = activity;
+    else activityList.value.unshift(activity);
+    ElMessage.success("日程已更新");
+  } else {
+    activityList.value.unshift(activity);
+    ElMessage.success("日程已添加");
+  }
+  cursor.value = parseTime(activity.time);
+  activityVisible.value = false;
+};
+
+const removeActivity = async (item) => {
+  if (!item) return;
+  try {
+    // const data = await deleteActivityApi(item.id);
+    activityList.value = activityList.value.filter(
+      (activity) => activity.id !== item.id,
+    );
+    selectedActivity.value = null;
+    detailVisible.value = false;
+    activityVisible.value = false;
+    ElMessage.success("日程已删除");
+  } catch {
+    ElMessage.error("删除失败");
+  }
+};
 
 const monthCells = computed(() => {
   const year = cursor.value.getFullYear();
@@ -182,9 +576,99 @@ const monthCells = computed(() => {
       inMonth: date.getMonth() === month,
       isToday: dateKey(date) === todayKey,
       isSelected: dateKey(date) === dateKey(cursor.value),
-      logs: logsFor(date),
+      activities: activitiesFor(date),
     };
   });
+});
+
+const monthWeeks = computed(() => {
+  const weeks = [];
+  for (let i = 0; i < 6; i += 1) {
+    weeks.push(monthCells.value.slice(i * 7, i * 7 + 7));
+  }
+  return weeks;
+});
+
+const buildWeekSegments = (week, maxLanes, rowIndex = null) => {
+  const rowStart = normalizeDay(week[0].date);
+  const rowEnd = normalizeDay(week[6].date);
+  const lanes = [];
+  const segments = [];
+
+  sortedActivities.value.forEach((item) => {
+    const start = normalizeDay(item.date);
+    const end = item.endTime
+      ? normalizeDay(parseTime(item.endTime))
+      : new Date(start);
+    if (end < start) end.setTime(start.getTime());
+
+    const from = start > rowStart ? start : rowStart;
+    const to = end < rowEnd ? end : rowEnd;
+    if (from > to) return;
+
+    const startCol = week.findIndex((cell) => cell.key === dateKey(from));
+    const endCol = week.findIndex((cell) => cell.key === dateKey(to));
+    if (startCol === -1 || endCol === -1) return;
+
+    let laneIndex = 0;
+    while (true) {
+      const lane = lanes[laneIndex];
+      if (!lane) {
+        lanes[laneIndex] = [{ startCol, endCol }];
+        break;
+      }
+      const conflict = lane.some(
+        (segment) =>
+          startCol <= segment.endCol && endCol >= segment.startCol,
+      );
+      if (!conflict) {
+        lane.push({ startCol, endCol });
+        break;
+      }
+      laneIndex += 1;
+    }
+
+    if (laneIndex >= maxLanes) return;
+    segments.push({
+      key: rowIndex === null ? item.id : `${item.id}-${rowIndex}`,
+      item,
+      rowIndex,
+      startCol,
+      endCol,
+      lane: laneIndex,
+    });
+  });
+
+  return segments;
+};
+
+const monthSegments = computed(() =>
+  monthWeeks.value.flatMap((week, rowIndex) =>
+    buildWeekSegments(week, MONTH_MAX_LANES, rowIndex),
+  ),
+);
+
+const statusOf = (item) => {
+  const now = new Date();
+  const start = parseTime(item.time);
+  const end = item.endTime ? parseTime(item.endTime) : start;
+  if (now < start) return { key: "pending", text: "待开始活动" };
+  if (now <= end) return { key: "ongoing", text: "活动进行中" };
+  return { key: "ended", text: "活动已结束" };
+};
+
+const rangeOf = (item) =>
+  item.endTime
+    ? `${item.time.slice(5, 16)} 至 ${item.endTime.slice(5, 16)}`
+    : item.time.slice(5, 16);
+
+const fullTimeOf = (item) =>
+  item.endTime ? `${item.time} 至 ${item.endTime}` : item.time;
+
+const monthBarStyle = (seg) => ({
+  gridColumn: `${seg.startCol + 1} / ${seg.endCol + 2}`,
+  gridRow: `${seg.rowIndex + 1}`,
+  marginTop: `${36 + seg.lane * 24}px`,
 });
 
 const weekCells = computed(() => {
@@ -198,12 +682,22 @@ const weekCells = computed(() => {
       key: dateKey(date),
       day: date.getDate(),
       isToday: dateKey(date) === todayKey,
-      logs: logsFor(date),
+      activities: activitiesFor(date),
     };
   });
 });
 
-const dayLogs = computed(() => logsFor(cursor.value));
+const weekSegments = computed(() =>
+  buildWeekSegments(weekCells.value, WEEK_MAX_LANES),
+);
+
+const weekBarStyle = (seg) => ({
+  gridColumn: `${seg.startCol + 1} / ${seg.endCol + 2}`,
+  gridRow: "1",
+  marginTop: `${104 + seg.lane * 26}px`,
+});
+
+const dayActivities = computed(() => activitiesFor(cursor.value));
 const selectedWeekday = computed(
   () => weekNames[(cursor.value.getDay() + 6) % 7],
 );
@@ -236,21 +730,17 @@ const openDay = (date) => {
   view.value = "day";
 };
 
-const showLog = (item) => {
-  selectedLog.value = item;
+const showActivity = (item) => {
+  selectedActivity.value = item;
   detailVisible.value = true;
 };
 
-const toneOf = (module) => {
-  if (module === "用户管理") return "danger";
-  if (module === "评论管理") return "info";
-  if (module === "系统设置") return "success";
-  return "accent";
-};
+const toneOf = (item) =>
+  ["accent", "info", "success", "danger"][Math.abs(Number(item.id) || 0) % 4];
 </script>
 
 <template>
-  <section class="admin-page log-calendar-page">
+  <section class="admin-page calendar-page">
     <section class="hd-card calendar-card">
       <div class="calendar-toolbar">
         <div class="period-controls">
@@ -283,20 +773,10 @@ const toneOf = (module) => {
           </el-radio-group>
         </div>
         <div class="calendar-filters">
-          <span class="result-count">{{ filteredLogs.length }} 条记录</span>
-          <el-select
-            v-model="moduleFilter"
-            placeholder="全部模块"
-            clearable
-            style="width: 150px"
+          <el-button type="primary" @click="openActivityDialog"
+            >添加日程</el-button
           >
-            <el-option
-              v-for="item in modules"
-              :key="item"
-              :label="item"
-              :value="item"
-            />
-          </el-select>
+          <span class="result-count">{{ activityList.length }} 项活动</span>
         </div>
       </div>
 
@@ -308,7 +788,7 @@ const toneOf = (module) => {
             </div>
             <div class="month-grid">
               <div
-                v-for="cell in monthCells"
+                v-for="(cell, index) in monthCells"
                 :key="cell.key"
                 class="day-cell"
                 :class="{
@@ -316,40 +796,106 @@ const toneOf = (module) => {
                   today: cell.isToday,
                   selected: cell.isSelected,
                 }"
+                :style="{
+                  gridColumn: (index % 7) + 1,
+                  gridRow: Math.floor(index / 7) + 1,
+                }"
                 @click="openDay(cell.date)"
               >
                 <div class="day-cell-head">
                   <span class="day-number">{{ cell.day }}</span>
                   <span v-if="cell.isToday" class="today-label">今天</span>
-                  <span v-else-if="cell.logs.length" class="day-count"
-                    >{{ cell.logs.length }} 条</span
+                  <span v-else-if="cell.activities.length" class="day-count"
+                    >{{ cell.activities.length }} 项</span
                   >
-                </div>
-                <div class="day-events">
-                  <button
-                    v-for="item in cell.logs.slice(0, 2)"
-                    :key="item.id"
-                    type="button"
-                    class="event-chip"
-                    :class="toneOf(item.module)"
-                    @click.stop="showLog(item)"
-                  >
-                    <span class="event-dot"></span>
-                    <span class="event-time">{{
-                      item.time.slice(11, 16)
-                    }}</span>
-                    <span class="event-action">{{ item.action }}</span>
-                  </button>
-                  <button
-                    v-if="cell.logs.length > 2"
-                    type="button"
-                    class="more-events"
-                    @click.stop="openDay(cell.date)"
-                  >
-                    查看其余 {{ cell.logs.length - 2 }} 条
-                  </button>
                 </div>
               </div>
+              <el-popover
+                v-for="seg in monthSegments"
+                :key="seg.key"
+                trigger="hover"
+                placement="top-start"
+                :width="380"
+                :show-after="120"
+              >
+                <template #reference>
+                  <button
+                    type="button"
+                    class="month-event-bar"
+                    :class="[
+                      toneOf(seg.item),
+                      { compact: seg.endCol === seg.startCol },
+                    ]"
+                    :style="monthBarStyle(seg)"
+                  >
+                    <span class="event-time">{{
+                      seg.item.time.slice(11, 16)
+                    }}</span>
+                    <span class="event-action">{{ seg.item.action }}</span>
+                    <span
+                      class="event-status"
+                      :class="statusOf(seg.item).key"
+                      >{{ statusOf(seg.item).text }}</span
+                    >
+                    <span class="event-range">{{ rangeOf(seg.item) }}</span>
+                  </button>
+                </template>
+                <div class="popover-detail">
+                  <div class="popover-head">
+                    <strong>{{ seg.item.action }}</strong>
+                    <span
+                      class="event-status"
+                      :class="statusOf(seg.item).key"
+                      >{{ statusOf(seg.item).text }}</span
+                    >
+                  </div>
+                  <p class="popover-content">{{ seg.item.target }}</p>
+                  <dl class="detail-grid">
+                    <div v-if="seg.item.noticeStart">
+                      <dt>透知时间</dt>
+                      <dd>
+                        {{ seg.item.noticeStart }} 至
+                        {{ seg.item.noticeEnd }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>活动时间</dt>
+                      <dd>{{ fullTimeOf(seg.item) }}</dd>
+                    </div>
+                    <div v-if="seg.item.benefits?.length">
+                      <dt>活动福利</dt>
+                      <dd>{{ seg.item.benefits.join("、") }}</dd>
+                    </div>
+                    <div v-if="seg.item.specialPeriod">
+                      <dt>特殊时段</dt>
+                      <dd>{{ seg.item.specialPeriod }}</dd>
+                    </div>
+                    <div v-if="seg.item.specialFunctions?.length">
+                      <dt>特殊功能</dt>
+                      <dd>{{ seg.item.specialFunctions.join("、") }}</dd>
+                    </div>
+                    <div v-if="seg.item.festival">
+                      <dt>节日</dt>
+                      <dd>{{ seg.item.festival }}</dd>
+                    </div>
+                    <div v-if="seg.item.remark">
+                      <dt>备注</dt>
+                      <dd>{{ seg.item.remark }}</dd>
+                    </div>
+                  </dl>
+                  <div class="popover-actions">
+                    <el-button size="small" @click="openEditDialog(seg.item)"
+                      >编辑</el-button
+                    >
+                    <el-button
+                      size="small"
+                      type="danger"
+                      @click="removeActivity(seg.item)"
+                      >删除</el-button
+                    >
+                  </div>
+                </div>
+              </el-popover>
             </div>
           </div>
         </div>
@@ -357,9 +903,10 @@ const toneOf = (module) => {
         <div v-else-if="view === 'week'" class="calendar-scroll">
           <div class="week-view">
             <section
-              v-for="cell in weekCells"
+              v-for="(cell, index) in weekCells"
               :key="cell.key"
               class="week-column"
+              :style="{ gridColumn: index + 1, gridRow: 1 }"
             >
               <button
                 type="button"
@@ -369,101 +916,362 @@ const toneOf = (module) => {
               >
                 <span>{{ weekNames[(cell.date.getDay() + 6) % 7] }}</span>
                 <strong>{{ cell.day }}</strong>
-                <small>{{ cell.logs.length }} 条记录</small>
+                <small>{{ cell.activities.length }} 项活动</small>
               </button>
               <div class="week-events">
-                <button
-                  v-for="item in cell.logs"
-                  :key="item.id"
-                  type="button"
-                  class="week-event"
-                  :class="toneOf(item.module)"
-                  @click="showLog(item)"
-                >
-                  <span class="week-event-time"
-                    >{{ item.time.slice(11, 16) }} · {{ item.module }}</span
-                  >
-                  <strong>{{ item.action }}</strong>
-                  <span class="week-event-target">{{ item.target }}</span>
-                  <small>{{ item.user }}</small>
-                </button>
-                <div v-if="!cell.logs.length" class="week-empty">暂无记录</div>
+                <div v-if="!cell.activities.length" class="week-empty">
+                  暂无活动
+                </div>
               </div>
             </section>
+            <el-popover
+              v-for="seg in weekSegments"
+              :key="seg.key"
+              trigger="hover"
+              placement="top-start"
+              :width="380"
+              :show-after="120"
+            >
+              <template #reference>
+                <button
+                  type="button"
+                  class="month-event-bar week-event-bar"
+                  :class="[
+                    toneOf(seg.item),
+                    { compact: seg.endCol === seg.startCol },
+                  ]"
+                  :style="weekBarStyle(seg)"
+                >
+                  <span class="event-time">{{
+                    seg.item.time.slice(11, 16)
+                  }}</span>
+                  <span class="event-action">{{ seg.item.action }}</span>
+                  <span class="event-status" :class="statusOf(seg.item).key">{{
+                    statusOf(seg.item).text
+                  }}</span>
+                  <span class="event-range">{{ rangeOf(seg.item) }}</span>
+                </button>
+              </template>
+              <div class="popover-detail">
+                <div class="popover-head">
+                  <strong>{{ seg.item.action }}</strong>
+                  <span class="event-status" :class="statusOf(seg.item).key">{{
+                    statusOf(seg.item).text
+                  }}</span>
+                </div>
+                <p class="popover-content">{{ seg.item.target }}</p>
+                <dl class="detail-grid">
+                  <div>
+                    <dt>活动时间</dt>
+                    <dd>{{ fullTimeOf(seg.item) }}</dd>
+                  </div>
+                  <div v-if="seg.item.noticeStart">
+                    <dt>透知时间</dt>
+                    <dd>
+                      {{ seg.item.noticeStart }} 至 {{ seg.item.noticeEnd }}
+                    </dd>
+                  </div>
+                  <div v-if="seg.item.benefits?.length">
+                    <dt>活动福利</dt>
+                    <dd>{{ seg.item.benefits.join("、") }}</dd>
+                  </div>
+                  <div v-if="seg.item.specialPeriod">
+                    <dt>特殊时段</dt>
+                    <dd>{{ seg.item.specialPeriod }}</dd>
+                  </div>
+                  <div v-if="seg.item.specialFunctions?.length">
+                    <dt>特殊功能</dt>
+                    <dd>{{ seg.item.specialFunctions.join("、") }}</dd>
+                  </div>
+                  <div v-if="seg.item.festival">
+                    <dt>节日</dt>
+                    <dd>{{ seg.item.festival }}</dd>
+                  </div>
+                  <div v-if="seg.item.remark">
+                    <dt>备注</dt>
+                    <dd>{{ seg.item.remark }}</dd>
+                  </div>
+                </dl>
+                <div class="popover-actions">
+                  <el-button size="small" @click="openEditDialog(seg.item)"
+                    >编辑</el-button
+                  >
+                  <el-button
+                    size="small"
+                    type="danger"
+                    @click="removeActivity(seg.item)"
+                    >删除</el-button
+                  >
+                </div>
+              </div>
+            </el-popover>
           </div>
         </div>
 
         <div v-else class="day-view">
           <div class="day-summary">
-            <span class="summary-eyebrow">当日操作记录</span>
-            <span class="summary-count">{{ dayLogs.length }} 条</span>
+            <span class="summary-eyebrow">当日活动安排</span>
+            <span class="summary-count">{{ dayActivities.length }} 项</span>
           </div>
-          <div v-if="dayLogs.length" class="day-timeline">
+          <div v-if="dayActivities.length" class="day-timeline">
             <button
-              v-for="item in dayLogs"
+              v-for="item in dayActivities"
               :key="item.id"
               type="button"
-              class="day-log"
-              :class="toneOf(item.module)"
-              @click="showLog(item)"
+              class="day-activity"
+              :class="toneOf(item)"
+              @click="showActivity(item)"
             >
-              <span class="day-log-time">
+              <span class="day-activity-time">
                 <strong>{{ item.time.slice(11, 16) }}</strong>
                 <small>{{ item.time.slice(17) }} 秒</small>
               </span>
               <span class="timeline-mark"><span></span></span>
-              <span class="day-log-body">
-                <span class="day-log-title">
+              <span class="day-activity-body">
+                <span class="day-activity-title">
                   <strong>{{ item.action }}</strong>
-                  <span class="module-label">{{ item.module }}</span>
                 </span>
-                <span class="day-log-target">{{ item.target }}</span>
-                <span class="day-log-meta"
-                  >{{ item.user }} · {{ item.ip }} · {{ item.location }}</span
-                >
+                <span class="day-activity-target">{{ item.target }}</span>
               </span>
               <Icon name="expand" :size="15" class="detail-arrow" />
             </button>
           </div>
           <div v-else class="day-empty">
             <Icon name="calendar" :size="34" />
-            <strong>当日暂无日志</strong>
-            <span>可以切换日期或调整模块筛选条件</span>
+            <strong>当日暂无活动</strong>
+            <span>可以切换日期查看其他活动安排</span>
           </div>
         </div>
       </div>
     </section>
 
-    <el-dialog v-model="detailVisible" title="日志详情" width="520px">
-      <div v-if="selectedLog" class="log-detail">
+    <el-dialog v-model="detailVisible" title="日程详情" width="520px">
+      <div v-if="selectedActivity" class="activity-detail">
         <div class="detail-main">
-          <span class="detail-module">{{ selectedLog.module }}</span>
-          <h3>{{ selectedLog.action }}</h3>
-          <p>{{ selectedLog.target }}</p>
+          <h3>{{ selectedActivity.action }}</h3>
+          <p>{{ selectedActivity.target }}</p>
         </div>
         <dl class="detail-grid">
           <div>
-            <dt>操作人</dt>
-            <dd>{{ selectedLog.user }}</dd>
+            <dt>活动状态</dt>
+            <dd>{{ statusOf(selectedActivity).text }}</dd>
           </div>
           <div>
-            <dt>操作时间</dt>
-            <dd>{{ selectedLog.time }}</dd>
+            <dt>活动时间</dt>
+            <dd>
+              {{
+                selectedActivity.endTime
+                  ? `${selectedActivity.time} 至 ${selectedActivity.endTime}`
+                  : selectedActivity.time
+              }}
+            </dd>
           </div>
-          <div>
-            <dt>IP 地址</dt>
-            <dd>{{ selectedLog.ip }}</dd>
+          <div v-if="selectedActivity.noticeStart">
+            <dt>透知时间</dt>
+            <dd>
+              {{ selectedActivity.noticeStart }} 至
+              {{ selectedActivity.noticeEnd }}
+            </dd>
           </div>
-          <div>
-            <dt>归属地</dt>
-            <dd>{{ selectedLog.location }}</dd>
+          <div v-if="selectedActivity.benefits?.length">
+            <dt>活动福利</dt>
+            <dd>{{ selectedActivity.benefits.join("、") }}</dd>
+          </div>
+          <div v-if="selectedActivity.specialPeriod">
+            <dt>特殊时段</dt>
+            <dd>{{ selectedActivity.specialPeriod }}</dd>
+          </div>
+          <div v-if="selectedActivity.specialFunctions?.length">
+            <dt>特殊功能</dt>
+            <dd>{{ selectedActivity.specialFunctions.join("、") }}</dd>
+          </div>
+          <div v-if="selectedActivity.festival">
+            <dt>节日</dt>
+            <dd>{{ selectedActivity.festival }}</dd>
+          </div>
+          <div v-if="selectedActivity.remark">
+            <dt>备注</dt>
+            <dd>{{ selectedActivity.remark }}</dd>
           </div>
         </dl>
       </div>
       <template #footer>
+        <el-button
+          v-if="selectedActivity"
+          type="danger"
+          @click="removeActivity(selectedActivity)"
+          >删除日程</el-button
+        >
+        <el-button @click="openEditDialog(selectedActivity)">编辑</el-button>
         <el-button type="primary" @click="detailVisible = false"
           >关闭</el-button
         >
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="activityVisible"
+      :title="editingId !== null ? '编辑日程' : '添加日程'"
+      width="760px"
+    >
+      <div class="activity-dialog-body">
+        <el-form
+          class="activity-form-side"
+          :model="activityForm"
+          label-width="100px"
+        >
+          <el-form-item label="活动标题">
+            <el-input v-model="activityForm.action" maxlength="30" />
+          </el-form-item>
+          <el-form-item label="活动内容">
+            <el-input v-model="activityForm.target" maxlength="200" />
+          </el-form-item>
+          <el-form-item label="透知开始">
+            <el-date-picker
+              v-model="activityForm.noticeStart"
+              type="datetime"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              style="width: 100%"
+            />
+          </el-form-item>
+          <el-form-item label="透知结束">
+            <el-date-picker
+              v-model="activityForm.noticeEnd"
+              type="datetime"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              style="width: 100%"
+            />
+          </el-form-item>
+          <el-form-item label="起始时间">
+            <el-date-picker
+              v-model="activityForm.time"
+              type="datetime"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              placement="right-start"
+              style="width: 100%"
+            />
+          </el-form-item>
+          <el-form-item label="结束时间">
+            <el-date-picker
+              v-model="activityForm.endTime"
+              type="datetime"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              placement="right-start"
+              style="width: 100%"
+            />
+          </el-form-item>
+          <el-form-item label="特殊时段">
+            <el-select
+              v-model="activityForm.specialPeriod"
+              clearable
+              style="width: 100%"
+              @change="onSpecialPeriodChange"
+            >
+              <el-option
+                v-for="item in specialPeriods"
+                :key="item.value"
+                :label="item.value"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="节日">
+            <el-select
+              v-model="activityForm.festival"
+              clearable
+              popper-class="festival-select-popper"
+              style="width: 100%"
+              @change="onFestivalChange"
+            >
+              <el-option
+                v-for="item in festivalOptions"
+                :key="item"
+                :label="item"
+                :value="item"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="备注">
+            <el-input v-model="activityForm.remark" maxlength="100" />
+          </el-form-item>
+        </el-form>
+        <div class="benefit-side">
+          <div
+            class="benefit-panel"
+            :class="{ 'panel-hidden': activityForm.specialPeriod }"
+          >
+            <div class="benefit-title">活动福利</div>
+            <div
+              v-for="item in benefitOptions"
+              :key="item.key"
+              class="benefit-item"
+              :class="{ active: benefitForm[item.key] }"
+            >
+              <label class="benefit-head">
+                <input v-model="benefitForm[item.key]" type="checkbox" />
+                <span>{{ item.label }}</span>
+              </label>
+              <p class="benefit-desc">{{ item.desc }}</p>
+              <div
+                class="benefit-config"
+                :class="{ inactive: !benefitForm[item.key] }"
+              >
+                <el-input-number
+                  v-if="item.key === 'points'"
+                  v-model="benefitForm.pointsValue"
+                  :min="1"
+                  :max="100000"
+                  controls-position="right"
+                  style="width: 100%"
+                />
+                <span v-else-if="item.key === 'download'" class="benefit-tip"
+                  >活动期间每日下载次数不受限制</span
+                >
+                <el-input-number
+                  v-else-if="item.key === 'signInLimit'"
+                  v-model="benefitForm.signInLimitValue"
+                  :min="1"
+                  :max="10000"
+                  controls-position="right"
+                  style="width: 100%"
+                />
+                <el-input
+                  v-else
+                  v-model="benefitForm.badgeName"
+                  maxlength="10"
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="benefit-panel"
+            :class="{ 'panel-hidden': !activityForm.specialPeriod }"
+          >
+            <div class="benefit-title">特殊功能</div>
+            <div
+              v-for="item in specialFunctionOptions"
+              :key="item.key"
+              class="benefit-item"
+              :class="{ active: specialForm[item.key] }"
+            >
+              <label class="benefit-head">
+                <input v-model="specialForm[item.key]" type="checkbox" />
+                <span>{{ item.label }}</span>
+              </label>
+              <p class="benefit-desc">{{ item.desc }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button
+          v-if="editingActivity"
+          type="danger"
+          @click="removeActivity(editingActivity)"
+          >删除日程</el-button
+        >
+        <el-button @click="activityVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitActivity">确定</el-button>
       </template>
     </el-dialog>
   </section>
@@ -476,7 +1284,7 @@ const toneOf = (module) => {
   overflow: hidden;
 }
 
-.log-calendar-page > .calendar-card {
+.calendar-page > .calendar-card {
   flex: 1 1 0;
   min-height: 560px;
 }
@@ -622,8 +1430,7 @@ const toneOf = (module) => {
   background: var(--admin-panel);
 }
 
-.day-cell.outside .day-number,
-.day-cell.outside .day-events {
+.day-cell.outside .day-number {
   opacity: 0.48;
 }
 
@@ -666,57 +1473,135 @@ const toneOf = (module) => {
   font-size: 10px;
 }
 
-.day-events {
-  margin-top: 4px;
-}
-
-.event-chip,
-.week-event,
-.day-log {
+.month-event-bar,
+.day-activity {
   --event-color: var(--admin-accent);
 }
 
-.event-chip.info,
-.week-event.info,
-.day-log.info {
+.month-event-bar.info,
+.day-activity.info {
   --event-color: var(--admin-info);
 }
 
-.event-chip.success,
-.week-event.success,
-.day-log.success {
+.month-event-bar.success,
+.day-activity.success {
   --event-color: var(--admin-success);
 }
 
-.event-chip.danger,
-.week-event.danger,
-.day-log.danger {
+.month-event-bar.danger,
+.day-activity.danger {
   --event-color: var(--admin-danger);
 }
 
-.event-chip {
-  width: 100%;
+.month-event-bar {
+  z-index: 2;
+  align-self: start;
+  height: 22px;
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-bottom: 4px;
-  padding: 4px 5px;
-  border: 0;
-  border-left: 2px solid var(--event-color);
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--event-color) 34%, transparent);
   overflow: hidden;
-  color: var(--admin-text-secondary);
-  background: var(--admin-panel-hover);
-  font-size: 10px;
+  color: var(--admin-text);
+  background: color-mix(
+    in srgb,
+    var(--event-color) 24%,
+    var(--admin-panel-soft)
+  );
+  font-size: 11px;
+  line-height: 20px;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.event-dot {
-  width: 4px;
-  height: 4px;
+.month-event-bar:hover {
+  background: color-mix(
+    in srgb,
+    var(--event-color) 34%,
+    var(--admin-panel-soft)
+  );
+}
+
+.month-event-bar .event-time {
+  color: var(--event-color);
+  font-weight: 600;
+}
+
+.month-event-bar.compact .event-time,
+.month-event-bar.compact .event-range {
+  display: none;
+}
+
+.month-event-bar.compact .event-action {
+  flex: 1;
+}
+
+.event-status {
   flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--event-color);
+  font-size: 10px;
+}
+
+.event-status.pending,
+.event-status.ended {
+  color: var(--admin-text-muted);
+}
+
+.event-status.ongoing {
+  color: var(--admin-success);
+  font-weight: 600;
+}
+
+.event-range {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--admin-text-muted);
+  font-size: 10px;
+}
+
+.popover-detail {
+  padding: 2px 2px 0;
+}
+
+.popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.popover-head strong {
+  color: var(--admin-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.popover-content {
+  margin: 6px 0 10px;
+  color: var(--admin-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.popover-detail .detail-grid {
+  margin-top: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.popover-detail .detail-grid > div {
+  padding: 7px 0;
+  grid-template-columns: 80px 1fr;
+  font-size: 12px;
+}
+
+.popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--admin-border);
 }
 
 .event-time,
@@ -730,20 +1615,12 @@ const toneOf = (module) => {
   flex-shrink: 0;
 }
 
-.more-events {
-  padding: 0;
-  border: 0;
-  color: var(--admin-accent);
-  background: transparent;
-  font-size: 10px;
-  cursor: pointer;
-}
-
 .week-view {
   min-width: 900px;
   height: 100%;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .week-column {
@@ -789,28 +1666,6 @@ const toneOf = (module) => {
   overflow-y: auto;
 }
 
-.week-event {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  margin-bottom: 8px;
-  padding: 10px;
-  border: 1px solid var(--admin-border);
-  border-left: 2px solid var(--event-color);
-  color: var(--admin-text-secondary);
-  background: var(--admin-panel-hover);
-  text-align: left;
-  cursor: pointer;
-}
-
-.week-event small,
-.week-event-time {
-  color: var(--admin-text-muted);
-  font-size: 10px;
-}
-
 .week-empty {
   padding-top: 40px;
   color: var(--admin-text-muted);
@@ -851,7 +1706,7 @@ const toneOf = (module) => {
   font-size: 12px;
 }
 
-.day-log {
+.day-activity {
   width: 100%;
   display: grid;
   grid-template-columns: 64px 24px minmax(0, 1fr) 20px;
@@ -866,35 +1721,31 @@ const toneOf = (module) => {
   cursor: pointer;
 }
 
-.day-log-time,
-.day-log-body {
+.day-activity-time,
+.day-activity-body {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.day-log-time {
+.day-activity-time {
   align-items: flex-end;
 }
 
-.day-log-time strong,
-.day-log-title strong {
+.day-activity-time strong,
+.day-activity-title strong {
   color: var(--admin-text);
 }
 
-.day-log-time strong {
+.day-activity-time strong {
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 
-.day-log-time small,
-.day-log-meta {
+.day-activity-time small {
+  margin-top: 3px;
   color: var(--admin-text-muted);
   font-size: 10px;
-}
-
-.day-log-time small {
-  margin-top: 3px;
 }
 
 .timeline-mark {
@@ -923,22 +1774,17 @@ const toneOf = (module) => {
   background: var(--admin-panel-soft);
 }
 
-.day-log-title {
+.day-activity-title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.day-log-title strong {
+.day-activity-title strong {
   font-size: 14px;
 }
 
-.module-label {
-  color: var(--event-color);
-  font-size: 11px;
-}
-
-.day-log-target {
+.day-activity-target {
   overflow: hidden;
   color: var(--admin-text-secondary);
   font-size: 13px;
@@ -963,11 +1809,6 @@ const toneOf = (module) => {
 .detail-main {
   padding: 4px 0 18px;
   border-bottom: 1px solid var(--admin-border);
-}
-
-.detail-module {
-  color: var(--admin-accent);
-  font-size: 12px;
 }
 
 .detail-main h3 {
@@ -997,6 +1838,121 @@ const toneOf = (module) => {
 .detail-grid dd {
   margin: 0;
   color: var(--admin-text-secondary);
+}
+
+.activity-dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 20px;
+}
+
+.activity-form-side :deep(.el-form-item) {
+  margin-bottom: 14px;
+}
+
+.benefit-side {
+  min-width: 0;
+  display: grid;
+  padding-left: 18px;
+  border-left: 1px solid var(--admin-border);
+}
+
+:global(.festival-select-popper .el-scrollbar__bar) {
+  display: none;
+}
+
+:global(.festival-select-popper .el-scrollbar__wrap) {
+  scrollbar-width: none;
+}
+
+:global(.festival-select-popper .el-scrollbar__wrap::-webkit-scrollbar) {
+  display: none;
+}
+
+.benefit-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.benefit-panel.panel-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.benefit-title {
+  margin-bottom: 12px;
+  color: var(--admin-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.benefit-item {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-panel-soft);
+}
+
+.benefit-item.active {
+  border-color: var(--admin-accent);
+}
+
+.benefit-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--admin-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.benefit-head input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--admin-accent);
+  cursor: pointer;
+}
+
+.benefit-desc {
+  margin: 4px 0 0;
+  color: var(--admin-text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.benefit-config {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.benefit-config.inactive {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.benefit-tip {
+  display: block;
+  color: var(--admin-text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .activity-dialog-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .benefit-side {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: 0;
+    border-top: 1px solid var(--admin-border);
+  }
 }
 
 @media (max-width: 1100px) {
@@ -1034,13 +1990,12 @@ const toneOf = (module) => {
     padding: 18px 14px;
   }
 
-  .day-log {
+  .day-activity {
     grid-template-columns: 50px 16px minmax(0, 1fr);
     gap: 8px;
   }
 
-  .detail-arrow,
-  .day-log-meta {
+  .detail-arrow {
     display: none;
   }
 }

@@ -5,24 +5,150 @@ import GalleryPagination from "@/components/GalleryPagination.vue";
 
 const router = useRouter();
 const fixedWallpapers = [
-  { title: "星空银河", category: "风景", resolution: "4K", downloads: 3126, gradient: "linear-gradient(135deg,#1e2735,#536b8f)", thumb: "https://picsum.photos/seed/portrait-fixed-01/600/900" },
-  { title: "湖泊倒影", category: "风景", resolution: "2K", downloads: 2738, gradient: "linear-gradient(135deg,#1f3236,#6c9b8f)", thumb: "https://picsum.photos/seed/portrait-fixed-02/600/900" },
-  { title: "森林晨光", category: "风景", resolution: "1080P", downloads: 2419, gradient: "linear-gradient(135deg,#223129,#6d8a70)", thumb: "https://picsum.photos/seed/portrait-fixed-03/600/900" },
-  { title: "天际线", category: "城市", resolution: "4K", downloads: 3347, gradient: "linear-gradient(135deg,#23262f,#6b7a99)", thumb: "https://picsum.photos/seed/portrait-fixed-04/600/900" },
-  { title: "地铁站台", category: "城市", resolution: "2K", downloads: 2296, gradient: "linear-gradient(135deg,#292730,#656878)", thumb: "https://picsum.photos/seed/portrait-fixed-05/600/900" },
-  { title: "老城巷口", category: "城市", resolution: "1080P", downloads: 2134, gradient: "linear-gradient(135deg,#3c3127,#8a7563)", thumb: "https://picsum.photos/seed/portrait-fixed-06/600/900" },
-  { title: "一线天", category: "极简", resolution: "4K", downloads: 2891, gradient: "linear-gradient(135deg,#35342f,#8a857e)", thumb: "https://picsum.photos/seed/portrait-fixed-07/600/900" },
-  { title: "静物微光", category: "极简", resolution: "2K", downloads: 2265, gradient: "linear-gradient(135deg,#3b3831,#998f7f)", thumb: "https://picsum.photos/seed/portrait-fixed-08/600/900" },
-  { title: "线条构成", category: "极简", resolution: "1080P", downloads: 1987, gradient: "linear-gradient(135deg,#303338,#787d83)", thumb: "https://picsum.photos/seed/portrait-fixed-09/600/900" },
-  { title: "天空之城", category: "动漫", resolution: "4K", downloads: 3648, gradient: "linear-gradient(135deg,#3d3028,#c49a6c)", thumb: "https://picsum.photos/seed/portrait-fixed-10/600/900" },
-  { title: "雨后天台", category: "动漫", resolution: "2K", downloads: 2471, gradient: "linear-gradient(135deg,#344252,#8ba2bb)", thumb: "https://picsum.photos/seed/portrait-fixed-11/600/900" },
-  { title: "海边少年", category: "动漫", resolution: "1080P", downloads: 2318, gradient: "linear-gradient(135deg,#2b414d,#8ab1bd)", thumb: "https://picsum.photos/seed/portrait-fixed-12/600/900" },
-  { title: "林间鹿影", category: "动物", resolution: "4K", downloads: 2782, gradient: "linear-gradient(135deg,#332c22,#a3865c)", thumb: "https://picsum.photos/seed/portrait-fixed-13/600/900" },
-  { title: "海鸥掠影", category: "动物", resolution: "2K", downloads: 2175, gradient: "linear-gradient(135deg,#293943,#7391a1)", thumb: "https://picsum.photos/seed/portrait-fixed-14/600/900" },
-  { title: "草原奔马", category: "动物", resolution: "1080P", downloads: 2034, gradient: "linear-gradient(135deg,#3b392b,#8e8a65)", thumb: "https://picsum.photos/seed/portrait-fixed-15/600/900" },
-  { title: "像素森林", category: "游戏", resolution: "4K", downloads: 3196, gradient: "linear-gradient(135deg,#1f2b36,#5f89a8)", thumb: "https://picsum.photos/seed/portrait-fixed-16/600/900" },
-  { title: "魔法遗迹", category: "游戏", resolution: "2K", downloads: 2563, gradient: "linear-gradient(135deg,#292337,#6f5f91)", thumb: "https://picsum.photos/seed/portrait-fixed-17/600/900" },
-  { title: "深海基地", category: "游戏", resolution: "1080P", downloads: 2281, gradient: "linear-gradient(135deg,#14303f,#5f89a8)", thumb: "https://picsum.photos/seed/portrait-fixed-18/600/900" },
+  {
+    title: "星空银河",
+    category: "风景",
+    resolution: "4K",
+    downloads: 3126,
+    gradient: "linear-gradient(135deg,#1e2735,#536b8f)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-01/600/900",
+  },
+  {
+    title: "湖泊倒影",
+    category: "风景",
+    resolution: "2K",
+    downloads: 2738,
+    gradient: "linear-gradient(135deg,#1f3236,#6c9b8f)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-02/600/900",
+  },
+  {
+    title: "森林晨光",
+    category: "风景",
+    resolution: "1080P",
+    downloads: 2419,
+    gradient: "linear-gradient(135deg,#223129,#6d8a70)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-03/600/900",
+  },
+  {
+    title: "天际线",
+    category: "城市",
+    resolution: "4K",
+    downloads: 3347,
+    gradient: "linear-gradient(135deg,#23262f,#6b7a99)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-04/600/900",
+  },
+  {
+    title: "地铁站台",
+    category: "城市",
+    resolution: "2K",
+    downloads: 2296,
+    gradient: "linear-gradient(135deg,#292730,#656878)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-05/600/900",
+  },
+  {
+    title: "老城巷口",
+    category: "城市",
+    resolution: "1080P",
+    downloads: 2134,
+    gradient: "linear-gradient(135deg,#3c3127,#8a7563)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-06/600/900",
+  },
+  {
+    title: "一线天",
+    category: "极简",
+    resolution: "4K",
+    downloads: 2891,
+    gradient: "linear-gradient(135deg,#35342f,#8a857e)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-07/600/900",
+  },
+  {
+    title: "静物微光",
+    category: "极简",
+    resolution: "2K",
+    downloads: 2265,
+    gradient: "linear-gradient(135deg,#3b3831,#998f7f)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-08/600/900",
+  },
+  {
+    title: "线条构成",
+    category: "极简",
+    resolution: "1080P",
+    downloads: 1987,
+    gradient: "linear-gradient(135deg,#303338,#787d83)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-09/600/900",
+  },
+  {
+    title: "天空之城",
+    category: "动漫",
+    resolution: "4K",
+    downloads: 3648,
+    gradient: "linear-gradient(135deg,#3d3028,#c49a6c)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-10/600/900",
+  },
+  {
+    title: "雨后天台",
+    category: "动漫",
+    resolution: "2K",
+    downloads: 2471,
+    gradient: "linear-gradient(135deg,#344252,#8ba2bb)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-11/600/900",
+  },
+  {
+    title: "海边少年",
+    category: "动漫",
+    resolution: "1080P",
+    downloads: 2318,
+    gradient: "linear-gradient(135deg,#2b414d,#8ab1bd)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-12/600/900",
+  },
+  {
+    title: "林间鹿影",
+    category: "动物",
+    resolution: "4K",
+    downloads: 2782,
+    gradient: "linear-gradient(135deg,#332c22,#a3865c)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-13/600/900",
+  },
+  {
+    title: "海鸥掠影",
+    category: "动物",
+    resolution: "2K",
+    downloads: 2175,
+    gradient: "linear-gradient(135deg,#293943,#7391a1)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-14/600/900",
+  },
+  {
+    title: "草原奔马",
+    category: "动物",
+    resolution: "1080P",
+    downloads: 2034,
+    gradient: "linear-gradient(135deg,#3b392b,#8e8a65)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-15/600/900",
+  },
+  {
+    title: "像素森林",
+    category: "游戏",
+    resolution: "4K",
+    downloads: 3196,
+    gradient: "linear-gradient(135deg,#1f2b36,#5f89a8)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-16/600/900",
+  },
+  {
+    title: "魔法遗迹",
+    category: "游戏",
+    resolution: "2K",
+    downloads: 2563,
+    gradient: "linear-gradient(135deg,#292337,#6f5f91)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-17/600/900",
+  },
+  {
+    title: "深海基地",
+    category: "游戏",
+    resolution: "1080P",
+    downloads: 2281,
+    gradient: "linear-gradient(135deg,#14303f,#5f89a8)",
+    thumb: "https://picsum.photos/seed/portrait-fixed-18/600/900",
+  },
 ];
 
 const wallpapers = Array.from({ length: 72 }, (_, index) => {
@@ -75,12 +201,6 @@ const openWallpaper = (item) => {
             {{ item.resolution }} · {{ item.orientation }} ·
             {{ item.downloads.toLocaleString() }} 下载
           </p>
-        </div>
-        <div class="card-info">
-          <div class="card-title">{{ item.title }}</div>
-          <div class="card-meta">
-            {{ item.resolution }} · {{ item.downloads }} 次下载
-          </div>
         </div>
       </article>
     </div>
@@ -282,37 +402,7 @@ const openWallpaper = (item) => {
   white-space: nowrap;
 }
 
-.card-info {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-  padding: 10px 14px;
-  border-top: 1px solid var(--border-soft);
-  color: var(--text-primary-color);
-  background: var(--media-panel-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-
-.card:hover .card-info {
+.card:hover {
   opacity: 1;
-}
-
-.card-title {
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.card-meta {
-  margin-top: 3px;
-  color: var(--text-secondary);
-  font-size: 11px;
 }
 </style>
