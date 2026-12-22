@@ -4,6 +4,7 @@ import { useRouter, useRoute } from "vue-router";
 import { getTheme, setTheme } from "@/utils/theme";
 import SiteFooter from "@/components/SiteFooter.vue";
 import ScrollToTop from "@/components/ScrollToTop.vue";
+import AiAssistant from "@/components/AiAssistant.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -324,6 +325,8 @@ const resetFilters = () => {
     </transition>
 
     <ScrollToTop />
+
+    <AiAssistant />
 
     <SiteFooter />
   </div>
