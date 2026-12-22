@@ -364,8 +364,10 @@ getRoleList();
 .role-container {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   padding: 16px;
-  overflow: auto;
+  overflow: hidden;
   background: var(--admin-panel-soft);
 }
 
@@ -380,6 +382,7 @@ getRoleList();
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .search-bar :deep(.el-form-item) {
@@ -387,6 +390,8 @@ getRoleList();
 }
 
 .role-container :deep(.el-table) {
+  flex: 1;
+  min-height: 0;
   --el-table-bg-color: var(--admin-panel-soft);
   --el-table-tr-bg-color: var(--admin-panel-soft);
   --el-table-header-bg-color: var(--admin-panel-hover);
@@ -395,6 +400,7 @@ getRoleList();
 }
 
 .role-container :deep(.el-pagination) {
+  flex-shrink: 0;
   justify-content: flex-end;
   margin-top: 12px;
 }
