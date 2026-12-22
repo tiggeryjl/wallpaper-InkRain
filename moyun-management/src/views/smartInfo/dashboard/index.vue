@@ -837,14 +837,6 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.hd-card .card-title::before {
-  content: "";
-  width: 3px;
-  height: 14px;
-  border-radius: 2px;
-  background: var(--admin-accent);
-}
-
 .hd-card .card-title .extra,
 .card-actions {
   margin-left: auto;

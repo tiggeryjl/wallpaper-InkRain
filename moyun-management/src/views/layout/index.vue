@@ -256,7 +256,7 @@ const menuGroups = [
     icon: "M6 3h9l3 3v15H6zM9 10h6M9 14h6",
     children: [
       {
-        title: "登录日历",
+        title: "活动日历",
         path: "/calendar",
         icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
       },

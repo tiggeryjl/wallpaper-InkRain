@@ -788,6 +788,8 @@ const removeRecord = async (row) => {
 .admin-page {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--admin-panel-soft);
@@ -801,6 +803,7 @@ const removeRecord = async (row) => {
 }
 
 .hd-card {
+  flex: 0 0 auto;
   padding: 18px;
   border: 1px solid var(--admin-border);
   background: var(--admin-panel-soft);
@@ -811,7 +814,10 @@ const removeRecord = async (row) => {
 }
 
 .hd-list-card {
+  flex: 1 0 320px;
   min-height: 320px;
+  display: flex;
+  flex-direction: column;
 }
 
 .card-title {
@@ -822,13 +828,6 @@ const removeRecord = async (row) => {
   color: var(--admin-text);
   font-size: 14px;
   font-weight: 600;
-}
-
-.card-title::before {
-  content: "";
-  width: 3px;
-  height: 14px;
-  background: var(--admin-accent);
 }
 
 .card-title .extra {
@@ -845,6 +844,8 @@ const removeRecord = async (row) => {
 }
 
 .hd-list-card :deep(.el-table) {
+  flex: 1;
+  min-height: 0;
   --el-table-bg-color: var(--admin-panel-soft);
   --el-table-tr-bg-color: var(--admin-panel-soft);
   --el-table-header-bg-color: var(--admin-panel-hover);
@@ -853,6 +854,7 @@ const removeRecord = async (row) => {
 }
 
 .hd-list-card :deep(.el-pagination) {
+  flex-shrink: 0;
   justify-content: flex-end;
   margin-top: 12px;
 }
