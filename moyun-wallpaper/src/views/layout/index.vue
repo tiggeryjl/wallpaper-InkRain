@@ -5,9 +5,25 @@ import { getTheme, setTheme } from "@/utils/theme";
 import SiteFooter from "@/components/SiteFooter.vue";
 import ScrollToTop from "@/components/ScrollToTop.vue";
 import AiAssistant from "@/components/AiAssistant.vue";
+import LoginView from "@/views/login/index.vue";
+import { useUserStore } from "@/store/userloginstatus";
 
 const router = useRouter();
 const route = useRoute();
+const userStore = useUserStore();
+const loginModalOpen = ref(false);
+
+const isLoggedIn = computed(() =>
+  Boolean(userStore.userInfo.id || userStore.userInfo.nickname),
+);
+const userInfo = computed(() => userStore.userInfo);
+const userInitial = computed(
+  () => Array.from(userInfo.value.nickname.trim())[0] || "墨",
+);
+
+const logout = () => {
+  userStore.logout();
+};
 
 const goto = (path) => {
   router.push(path.startsWith("/") ? path : { name: path });
@@ -183,14 +199,51 @@ const resetFilters = () => {
             <button
               class="nav-announcement"
               type="button"
-              @click="goto('/login')"
+              @click="loginModalOpen = true"
             >
               消息
             </button>
 
-            <button class="nav-login" type="button" @click="goto('/login')">
+            <button
+              v-if="!isLoggedIn"
+              class="nav-login"
+              type="button"
+              @click="loginModalOpen = true"
+            >
               登录
             </button>
+
+            <div v-else class="user-wrap">
+              <button
+                class="nav-user"
+                type="button"
+                :aria-label="`${userInfo.nickname || '用户'}的账号信息`"
+                :title="userInfo.nickname"
+              >
+                <span class="nav-user-avatar">
+                  <img v-if="userInfo.avatar" :src="userInfo.avatar" alt="" />
+                  <template v-else>{{ userInitial }}</template>
+                </span>
+              </button>
+
+              <div class="user-menu" role="dialog" aria-label="账号信息">
+                <div class="user-menu-head">
+                  <span class="user-menu-avatar">
+                    <img v-if="userInfo.avatar" :src="userInfo.avatar" alt="" />
+                    <template v-else>{{ userInitial }}</template>
+                  </span>
+                  <div class="user-menu-info">
+                    <strong>{{ userInfo.nickname || "墨云用户" }}</strong>
+                    <span v-if="userInfo.email">{{ userInfo.email }}</span>
+                    <span v-if="userInfo.phone">{{ userInfo.phone }}</span>
+                  </div>
+                </div>
+
+                <button class="user-menu-logout" type="button" @click="logout">
+                  退出登录
+                </button>
+              </div>
+            </div>
 
             <button class="nav-submit" type="button">投稿</button>
 
@@ -325,6 +378,8 @@ const resetFilters = () => {
     </transition>
 
     <ScrollToTop />
+
+    <LoginView v-if="loginModalOpen" @close="loginModalOpen = false" />
 
     <AiAssistant />
 
@@ -787,6 +842,158 @@ html[data-theme="light"] .logo-mark--dark {
 
 .nav-login:hover {
   background: var(--login-color);
+}
+
+.user-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-user {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-user-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  color: var(--button-text);
+  background: var(--button-bg);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    border-color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.nav-user:hover .nav-user-avatar,
+.user-wrap:focus-within .nav-user-avatar {
+  border-color: var(--border-hover-color);
+  opacity: 0.86;
+}
+
+.nav-user-avatar img,
+.user-menu-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 80;
+  width: 260px;
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  color: var(--text-main);
+  background: var(--panel-solid);
+  box-shadow: 0 16px 40px var(--shadow-color);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top right;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
+}
+
+.user-menu::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  right: 0;
+  left: 0;
+  height: 13px;
+}
+
+.user-wrap:hover .user-menu,
+.user-wrap:focus-within .user-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.user-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.user-menu-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--button-text);
+  background: var(--button-bg);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.user-menu-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.user-menu-info strong {
+  overflow: hidden;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-info span {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-logout {
+  width: 100%;
+  height: 34px;
+  margin-top: 13px;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.user-menu-logout:hover {
+  border-color: var(--border-hover-color);
+  color: var(--text-main);
+  background: var(--surface-hover);
 }
 
 .nav-announcement,
