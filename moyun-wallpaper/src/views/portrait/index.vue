@@ -193,7 +193,6 @@ const openWallpaper = (item) => {
           draggable="false"
           @error="$event.currentTarget.remove()"
         />
-        <span class="card-badge">{{ item.resolution }}</span>
         <div class="card-hover-info" aria-hidden="true">
           <span class="card-hover-tag">{{ item.category }}</span>
           <p class="card-hover-title">{{ item.title }}</p>
@@ -310,24 +309,6 @@ const openWallpaper = (item) => {
 
 .card:hover::after {
   left: 130%;
-}
-
-.card-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-  padding: 3px 9px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  color: var(--text-primary-color);
-  background: var(--media-chip-bg);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  pointer-events: none;
 }
 
 .card-hover-info {

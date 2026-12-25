@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { getTheme, setTheme } from "@/utils/theme";
 import SiteFooter from "@/components/SiteFooter.vue";
@@ -20,13 +20,71 @@ const userInfo = computed(() => userStore.userInfo);
 const userInitial = computed(
   () => Array.from(userInfo.value.nickname.trim())[0] || "墨",
 );
+const currentUser = computed(() => {
+  const info = userInfo.value;
+  return {
+    ...info,
+    name: info.nickname || "墨云用户",
+    account: info.id || info.email || "",
+    avatarImage: info.avatar || "",
+    avatar: userInitial.value,
+  };
+});
 
 const logout = () => {
   userStore.logout();
+  if (route.name === "profile") router.push("/landscape");
 };
 
 const goto = (path) => {
   router.push(path.startsWith("/") ? path : { name: path });
+};
+
+const userLevel = 4;
+const userLevelTitle = "溪山墨痕";
+const userLevelColor = "#5f83e8";
+const userNextLevel = { points: 1800 };
+const userLevelProgress = 56;
+const userPointsGap = 520;
+const userStats = [
+  { label: "获赞", value: 128 },
+  { label: "关注", value: 24 },
+  { label: "粉丝", value: 36 },
+];
+
+const likedWorks = ref([]);
+const favoriteWorks = ref([]);
+
+const loadMyWorks = () => {
+  likedWorks.value = [
+    {
+      id: "like-01",
+      cover: "https://picsum.photos/seed/moyun-like-01/300/300",
+    },
+    {
+      id: "like-02",
+      cover: "https://picsum.photos/seed/moyun-like-02/300/300",
+    },
+    {
+      id: "like-03",
+      cover: "https://picsum.photos/seed/moyun-like-03/300/300",
+    },
+  ];
+
+  favoriteWorks.value = [
+    {
+      id: "favorite-01",
+      cover: "https://picsum.photos/seed/moyun-favorite-01/300/300",
+    },
+    {
+      id: "favorite-02",
+      cover: "https://picsum.photos/seed/moyun-favorite-02/300/300",
+    },
+    {
+      id: "favorite-03",
+      cover: "https://picsum.photos/seed/moyun-favorite-03/300/300",
+    },
+  ];
 };
 
 const isDark = ref(getTheme() === "dark");
@@ -101,6 +159,10 @@ const resetFilters = () => {
   selectedTypes.value = [];
   selectedRes.value = [];
 };
+
+onMounted(() => {
+  loadMyWorks();
+});
 </script>
 
 <template>
@@ -217,31 +279,118 @@ const resetFilters = () => {
               <button
                 class="nav-user"
                 type="button"
-                :aria-label="`${userInfo.nickname || '用户'}的账号信息`"
-                :title="userInfo.nickname"
+                :aria-label="`${currentUser.name}的账号信息`"
+                :title="currentUser.name"
               >
                 <span class="nav-user-avatar">
-                  <img v-if="userInfo.avatar" :src="userInfo.avatar" alt="" />
-                  <template v-else>{{ userInitial }}</template>
+                  <img
+                    v-if="currentUser.avatarImage"
+                    :src="currentUser.avatarImage"
+                    alt=""
+                  />
+                  <template v-else>{{ currentUser.avatar }}</template>
                 </span>
               </button>
 
               <div class="user-menu" role="dialog" aria-label="账号信息">
                 <div class="user-menu-head">
                   <span class="user-menu-avatar">
-                    <img v-if="userInfo.avatar" :src="userInfo.avatar" alt="" />
-                    <template v-else>{{ userInitial }}</template>
+                    <img
+                      v-if="currentUser.avatarImage"
+                      :src="currentUser.avatarImage"
+                      alt=""
+                    />
+                    <template v-else>{{ currentUser.avatar }}</template>
                   </span>
-                  <div class="user-menu-info">
-                    <strong>{{ userInfo.nickname || "墨云用户" }}</strong>
-                    <span v-if="userInfo.email">{{ userInfo.email }}</span>
-                    <span v-if="userInfo.phone">{{ userInfo.phone }}</span>
+                  <span class="user-menu-id">
+                    <b class="user-menu-name">{{ currentUser.name }}</b>
+                    <span class="user-menu-level">
+                      Lv.{{ userLevel }} · {{ userLevelTitle }}
+                    </span>
+                    <span class="user-menu-track">
+                      <i
+                        :style="{
+                          width: userLevelProgress + '%',
+                          background: userLevelColor,
+                        }"
+                      ></i>
+                    </span>
+                    <span class="user-menu-tip">
+                      <template v-if="userNextLevel">
+                        再获 {{ userPointsGap }} 积分升级
+                      </template>
+                      <template v-else>已达最高等级</template>
+                    </span>
+                  </span>
+                </div>
+
+                <div class="user-menu-stats">
+                  <div v-for="item in userStats" :key="item.label">
+                    <b>{{ item.value }}</b>
+                    <span>{{ item.label }}</span>
                   </div>
                 </div>
 
-                <button class="user-menu-logout" type="button" @click="logout">
-                  退出登录
-                </button>
+                <div v-if="likedWorks.length" class="user-menu-works">
+                  <div class="user-menu-works-head">
+                    <span>我的喜欢</span>
+                    <button
+                      type="button"
+                      class="user-menu-works-all"
+                      @click="goto('/profile')"
+                    >
+                      查看全部
+                    </button>
+                  </div>
+                  <div class="user-menu-works-grid">
+                    <img
+                      v-for="work in likedWorks"
+                      :key="work.id"
+                      :src="work.cover"
+                      alt="作品封面"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+
+                <div v-if="favoriteWorks.length" class="user-menu-works">
+                  <div class="user-menu-works-head">
+                    <span>我的收藏</span>
+                    <button
+                      type="button"
+                      class="user-menu-works-all"
+                      @click="goto('/profile')"
+                    >
+                      查看全部
+                    </button>
+                  </div>
+                  <div class="user-menu-works-grid">
+                    <img
+                      v-for="work in favoriteWorks"
+                      :key="work.id"
+                      :src="work.cover"
+                      alt="作品封面"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+
+                <div class="user-menu-actions">
+                  <button
+                    class="user-menu-btn"
+                    type="button"
+                    @click="goto('/profile')"
+                  >
+                    个人中心
+                  </button>
+                  <button
+                    class="user-menu-btn is-ghost"
+                    type="button"
+                    @click="logout"
+                  >
+                    退出
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -896,13 +1045,13 @@ html[data-theme="light"] .logo-mark--dark {
   top: calc(100% + 12px);
   right: 0;
   z-index: 80;
-  width: 260px;
-  padding: 15px;
+  width: min(364px, calc(100vw - 24px));
+  padding: 17px 17px 15px;
   border: 1px solid var(--border-color);
   border-radius: 14px;
   color: var(--text-main);
   background: var(--panel-solid);
-  box-shadow: 0 16px 40px var(--shadow-color);
+  box-shadow: 0 18px 46px var(--shadow-color);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -931,37 +1080,40 @@ html[data-theme="light"] .logo-mark--dark {
   transform: translateY(0) scale(1);
 }
 
+html[data-theme="light"] .user-menu {
+  background: #ffffff;
+}
+
 .user-menu-head {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
-  padding-bottom: 13px;
-  border-bottom: 1px solid var(--border-soft);
 }
 
 .user-menu-avatar {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 52px;
-  height: 52px;
+  width: 60px;
+  height: 60px;
   overflow: hidden;
   border-radius: 50%;
   color: var(--button-text);
   background: var(--button-bg);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
 }
 
-.user-menu-info {
+.user-menu-id {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
   min-width: 0;
 }
 
-.user-menu-info strong {
+.user-menu-name {
   overflow: hidden;
   color: var(--text-main);
   font-size: 14px;
@@ -970,30 +1122,127 @@ html[data-theme="light"] .logo-mark--dark {
   white-space: nowrap;
 }
 
-.user-menu-info span {
-  overflow: hidden;
+.user-menu-level {
   color: var(--text-muted);
   font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  letter-spacing: 0.04em;
 }
 
-.user-menu-logout {
-  width: 100%;
-  height: 34px;
+.user-menu-track {
+  display: block;
+  height: 6px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-hover);
+}
+
+.user-menu-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.45s ease;
+}
+
+.user-menu-tip {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.user-menu-stats {
+  display: flex;
   margin-top: 13px;
-  border: 1px solid var(--border-soft);
-  border-radius: 9px;
-  color: var(--text-secondary);
+  padding: 11px 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.user-menu-stats > div {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.user-menu-stats b {
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.user-menu-stats span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.user-menu-works {
+  margin-top: 12px;
+}
+
+.user-menu-works-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.user-menu-works-all {
+  padding: 0;
+  border: 0;
+  color: var(--text-muted);
   background: transparent;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
 }
 
-.user-menu-logout:hover {
-  border-color: var(--border-hover-color);
+.user-menu-works-all:hover {
   color: var(--text-main);
+}
+
+.user-menu-works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.user-menu-works-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.user-menu-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.user-menu-btn {
+  flex: 1 1 0;
+  height: 32px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  color: var(--text-main);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+.user-menu-btn:hover {
+  border-color: var(--border-hover-color);
   background: var(--surface-hover);
+}
+
+.user-menu-btn.is-ghost {
+  color: var(--text-muted);
 }
 
 .nav-announcement,
