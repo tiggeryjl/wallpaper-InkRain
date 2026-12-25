@@ -12,13 +12,7 @@ const mode = ref("login");
 const loginTab = ref("code");
 const loginCodeForm = reactive({ email: "", code: "" });
 const loginPasswordForm = reactive({ account: "", password: "" });
-const registerForm = reactive({
-  username: "",
-  email: "",
-  password: "",
-  confirm: "",
-});
-const resetPasswordForm = reactive({
+const registerResetForm = reactive({
   email: "",
   code: "",
   password: "",
@@ -26,7 +20,7 @@ const resetPasswordForm = reactive({
 });
 const authFormRef = ref();
 const countdown = ref(0);
-const forgotCountdown = ref(0);
+const registerResetCountdown = ref(0);
 const rememberMe = ref(true);
 const showPassword = ref(false);
 const submitting = ref(false);
@@ -47,11 +41,9 @@ const switchLoginMethod = (method) => {
 const switchAuthMode = (nextMode) => {
   mode.value = nextMode;
   showPassword.value = false;
-  registerForm.password = "";
-  registerForm.confirm = "";
-  resetPasswordForm.code = "";
-  resetPasswordForm.password = "";
-  resetPasswordForm.confirm = "";
+  registerResetForm.code = "";
+  registerResetForm.password = "";
+  registerResetForm.confirm = "";
   authFormRef.value?.clearValidate();
 };
 
@@ -85,30 +77,26 @@ const submitPasswordLogin = () => {
 
 const sendCode = (scene) => {
   const isLogin = scene === "login";
-  const email = isLogin ? loginCodeForm.email : resetPasswordForm.email;
+  const email = isLogin ? loginCodeForm.email : registerResetForm.email;
 
   authFormRef.value?.validateField("email", (valid) => {
     if (!valid) return;
 
     const params = {
       email,
-      scene: isLogin ? "login" : "reset-password",
+      scene,
     };
     ElMessage.success(`验证码已发送至 ${params.email}`);
   });
 };
 
-const submitPasswordReset = () => {
+const submitRegisterReset = () => {
   authFormRef.value?.validate((valid) => {
     if (!valid) return;
-    ElMessage.success("忘记密码重置密码");
-  });
-};
 
-const submitRegistration = () => {
-  authFormRef.value?.validate((valid) => {
-    if (!valid) return;
-    ElMessage.success("用户注册");
+    ElMessage.success(
+      mode.value === "register" ? "用户注册" : "忘记密码重置密码",
+    );
   });
 };
 
@@ -160,33 +148,15 @@ const loginPasswordRules = {
   account: [{ required: true, message: "请输入账号", trigger: "blur" }],
   password: [{ required: true, message: "请输入密码", trigger: "blur" }],
 };
-const registerRules = {
-  username: [{ required: true, message: "请输入用户名", trigger: "blur" }],
+const registerResetRules = {
   email: emailRules,
+  code: [{ required: true, message: "请输入验证码", trigger: "blur" }],
   password: passwordRules,
   confirm: [
     { required: true, message: "请再次输入密码", trigger: "blur" },
     {
       validator: (_rule, value, callback) => {
-        if (value && value !== registerForm.password) {
-          callback(new Error("两次输入的密码不一致"));
-          return;
-        }
-        callback();
-      },
-      trigger: ["blur", "change"],
-    },
-  ],
-};
-const resetPasswordRules = {
-  email: emailRules,
-  code: [{ required: true, message: "请输入验证码", trigger: "blur" }],
-  password: passwordRules,
-  confirm: [
-    { required: true, message: "请再次输入新密码", trigger: "blur" },
-    {
-      validator: (_rule, value, callback) => {
-        if (value && value !== resetPasswordForm.password) {
+        if (value && value !== registerResetForm.password) {
           callback(new Error("两次输入的密码不一致"));
           return;
         }
@@ -462,102 +432,30 @@ const closeInfoDialog = () => {
           </template>
 
           <el-form
-            v-else-if="mode === 'register'"
+            v-else
             ref="authFormRef"
-            :model="registerForm"
-            :rules="registerRules"
+            :model="registerResetForm"
+            :rules="registerResetRules"
             class="login-form register-form"
-            @submit.prevent="submitRegistration"
+            @submit.prevent="submitRegisterReset"
           >
-            <el-form-item prop="username">
-              <el-input
-                id="register-name"
-                name="username"
-                v-model.trim="registerForm.username"
-                class="auth-input"
-                type="text"
-                placeholder="请输入用户名"
-                autocomplete="username"
-              />
-            </el-form-item>
             <el-form-item prop="email">
               <el-input
-                id="register-email"
+                id="account-email"
                 name="email"
-                v-model.trim="registerForm.email"
+                v-model.trim="registerResetForm.email"
                 class="auth-input"
                 type="email"
                 placeholder="请输入邮箱"
                 autocomplete="email"
               />
             </el-form-item>
-            <el-form-item prop="password">
-              <el-input
-                id="register-password"
-                name="new-password"
-                v-model="registerForm.password"
-                class="auth-input"
-                :type="showPassword ? 'text' : 'password'"
-                placeholder="设置密码（8-16 位，至少 2 种字符）"
-                autocomplete="new-password"
-                @copy.prevent
-                @cut.prevent
-                @paste.prevent
-                @contextmenu.prevent
-              />
-            </el-form-item>
-            <el-form-item prop="confirm">
-              <el-input
-                id="register-confirm"
-                name="confirm-password"
-                v-model="registerForm.confirm"
-                class="auth-input"
-                :type="showPassword ? 'text' : 'password'"
-                placeholder="请再次输入密码"
-                autocomplete="new-password"
-                @copy.prevent
-                @cut.prevent
-                @paste.prevent
-                @contextmenu.prevent
-              />
-            </el-form-item>
-
-            <button class="login-submit" type="submit" :disabled="submitting">
-              {{ submitting ? "注册中..." : "注册" }}
-            </button>
-            <p class="mode-note">
-              已有账号？
-              <button type="button" @click="switchAuthMode('login')">
-                返回登录
-              </button>
-            </p>
-          </el-form>
-
-          <el-form
-            v-else
-            ref="authFormRef"
-            :model="resetPasswordForm"
-            :rules="resetPasswordRules"
-            class="login-form forgot-form"
-            @submit.prevent="submitPasswordReset"
-          >
-            <el-form-item prop="email">
-              <el-input
-                id="forgot-email"
-                name="email"
-                v-model.trim="resetPasswordForm.email"
-                class="auth-input"
-                type="email"
-                placeholder="请输入注册邮箱"
-                autocomplete="email"
-              />
-            </el-form-item>
 
             <el-form-item prop="code">
               <el-input
-                id="forgot-code"
+                id="account-code"
                 name="sms-code"
-                v-model.trim="resetPasswordForm.code"
+                v-model.trim="registerResetForm.code"
                 class="auth-input"
                 type="text"
                 maxlength="6"
@@ -568,12 +466,16 @@ const closeInfoDialog = () => {
                   <button
                     class="code-btn"
                     type="button"
-                    :disabled="forgotCountdown > 0"
-                    @click="sendCode('reset')"
+                    :disabled="registerResetCountdown > 0"
+                    @click="
+                      sendCode(
+                        mode === 'register' ? 'register' : 'reset-password',
+                      )
+                    "
                   >
                     {{
-                      forgotCountdown > 0
-                        ? `${forgotCountdown}s 后重发`
+                      registerResetCountdown > 0
+                        ? `${registerResetCountdown}s 后重发`
                         : "获取验证码"
                     }}
                   </button>
@@ -583,12 +485,16 @@ const closeInfoDialog = () => {
 
             <el-form-item prop="password">
               <el-input
-                id="reset-password"
+                id="account-password"
                 name="new-password"
-                v-model="resetPasswordForm.password"
+                v-model="registerResetForm.password"
                 class="auth-input"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="设置新密码（8-16 位，至少 2 种字符）"
+                :placeholder="
+                  mode === 'register'
+                    ? '设置密码（8-16 位，至少 2 种字符）'
+                    : '设置新密码（8-16 位，至少 2 种字符）'
+                "
                 autocomplete="new-password"
                 @copy.prevent
                 @cut.prevent
@@ -599,12 +505,14 @@ const closeInfoDialog = () => {
 
             <el-form-item prop="confirm">
               <el-input
-                id="reset-confirm"
+                id="account-confirm"
                 name="confirm-password"
-                v-model="resetPasswordForm.confirm"
+                v-model="registerResetForm.confirm"
                 class="auth-input"
                 :type="showPassword ? 'text' : 'password'"
-                placeholder="请再次输入新密码"
+                :placeholder="
+                  mode === 'register' ? '请再次输入密码' : '请再次输入新密码'
+                "
                 autocomplete="new-password"
                 @copy.prevent
                 @cut.prevent
@@ -614,10 +522,18 @@ const closeInfoDialog = () => {
             </el-form-item>
 
             <button class="login-submit" type="submit" :disabled="submitting">
-              {{ submitting ? "重置中..." : "重置密码" }}
+              {{
+                submitting
+                  ? mode === "register"
+                    ? "注册中..."
+                    : "重置中..."
+                  : mode === "register"
+                    ? "注册"
+                    : "重置密码"
+              }}
             </button>
             <p class="mode-note">
-              想起密码了？
+              {{ mode === "register" ? "已有账号？" : "想起密码了？" }}
               <button type="button" @click="switchAuthMode('login')">
                 返回登录
               </button>

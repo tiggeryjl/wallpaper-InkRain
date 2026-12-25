@@ -3,6 +3,7 @@ import LayoutView from "@/views/layout/index.vue";
 import LandscapeView from "@/views/landscape/index.vue";
 import PortraitView from "@/views/portrait/index.vue";
 import CommunityView from "@/views/community/index.vue";
+import ProfileView from "@/views/profile/index.vue";
 import WallpaperDetailView from "@/components/WallpaperDetail.vue";
 
 const router = createRouter({
@@ -32,6 +33,11 @@ const router = createRouter({
           path: "community",
           name: "community",
           component: CommunityView,
+        },
+        {
+          path: "profile",
+          name: "profile",
+          component: ProfileView,
         },
         {
           path: "/wallpaper/:id",
