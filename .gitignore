@@ -67,3 +67,26 @@ target/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
+
+*.class
+*.jar
+*.war
+*.ear
+*.logs
+
+target/
+
+**/application.yml
+**/application-*.yml
+!**/application.yml.template
+!**/application-*.yml.template
+
+### Maven ###
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
