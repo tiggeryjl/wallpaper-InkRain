@@ -4,6 +4,8 @@ import LandscapeView from "@/views/landscape/index.vue";
 import PortraitView from "@/views/portrait/index.vue";
 import CommunityView from "@/views/community/index.vue";
 import ProfileView from "@/views/profile/index.vue";
+import AvatarView from "@/views/avatar/index.vue";
+import SoftwareView from "@/views/software/index.vue";
 import WallpaperDetailView from "@/components/WallpaperDetail.vue";
 
 const router = createRouter({
@@ -38,6 +40,16 @@ const router = createRouter({
           path: "profile",
           name: "profile",
           component: ProfileView,
+        },
+        {
+          path: "avatar",
+          name: "avatar",
+          component: AvatarView,
+        },
+        {
+          path: "software",
+          name: "software",
+          component: SoftwareView,
         },
         {
           path: "/wallpaper/:id",

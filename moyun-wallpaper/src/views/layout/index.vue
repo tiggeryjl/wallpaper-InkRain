@@ -106,9 +106,19 @@ const navItems = [
     icon: "M7 3h10v18H7zM11 18h2",
   },
   {
+    key: "avatar",
+    name: "头像制作",
+    icon: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M15.1 10a3.1 3.1 0 1 1-6.2 0 3.1 3.1 0 0 1 6.2 0M6.4 18.7a6.2 6.2 0 0 1 11.2 0",
+  },
+  {
     key: "community",
     name: "社区",
     icon: "M21 12a8 8 0 0 1-8 8H7l-4 3v-6.4A8 8 0 1 1 21 12z",
+  },
+  {
+    key: "software",
+    name: "应用下载",
+    icon: "M12 3v12M7 10l5 5 5-5M5 21h14",
   },
 ];
 
@@ -1242,7 +1252,16 @@ html[data-theme="light"] .user-menu {
 }
 
 .user-menu-btn.is-ghost {
-  color: var(--text-muted);
+  border-color: rgba(224, 106, 103, 0.45);
+  color: #e06a67;
+  background: rgba(224, 106, 103, 0.08);
+}
+
+.user-menu-btn.is-ghost:hover {
+  border-color: rgba(253, 84, 81, 0.74);
+  color: #ffffff;
+  font-weight: 500;
+  background: rgb(253, 67, 64);
 }
 
 .nav-announcement,
