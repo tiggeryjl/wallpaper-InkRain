@@ -7,6 +7,7 @@ import ScrollToTop from "@/components/ScrollToTop.vue";
 import AiAssistant from "@/components/AiAssistant.vue";
 import LoginView from "@/views/login/index.vue";
 import { useUserStore } from "@/store/userloginstatus";
+import LayoutClock from "@/components/LayoutClock.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -221,6 +222,7 @@ onMounted(() => {
           </ul>
 
           <div class="nav-right">
+            <LayoutClock />
             <label class="search">
               <svg
                 width="15"
@@ -558,10 +560,15 @@ onMounted(() => {
 .layout > .el-container {
   width: 100%;
   flex: 1 0 auto;
+  padding-top: 64px;
+  box-sizing: border-box;
 }
 
 .header {
-  position: relative;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
   z-index: 50;
   height: 64px;
   width: 100%;
@@ -731,6 +738,71 @@ html[data-theme="light"] .logo-mark--dark {
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+}
+
+@media (max-width: 1400px) {
+  .nav-container {
+    gap: 20px;
+  }
+
+  .nav-menu li {
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  .nav-right {
+    gap: 8px;
+  }
+
+  .nav-right .search {
+    width: 190px;
+  }
+}
+
+@media (max-width: 1240px) {
+  .nav-menu li {
+    padding: 8px 5px;
+  }
+
+  .nav-right {
+    gap: 4px;
+  }
+
+  .nav-right .search {
+    width: 188px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .nav-container {
+    gap: 7px;
+  }
+
+  .nav-menu li {
+    padding: 8px 3px;
+  }
+
+  .nav-right {
+    gap: 2px;
+  }
+
+  .nav-right .search {
+    width: 180px;
+    padding: 0 10px;
+  }
+
+  .nav-right .search input {
+    font-size: 12px;
+  }
+
+  .nav-right .search-filter {
+    width: 20px;
+  }
+
+  .nav-right .nav-announcement,
+  .nav-right .nav-submit {
+    padding: 0 8px;
+  }
 }
 
 .search {

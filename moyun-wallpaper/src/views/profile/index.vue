@@ -3,9 +3,11 @@ import { computed, onBeforeUnmount, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { useUserStore } from "@/store/userloginstatus";
+import { createCardTiltHandlers } from "@/utils/cardTilt";
 
 const router = useRouter();
 const userStore = useUserStore();
+const { handleCardMove, resetCardTilt } = createCardTiltHandlers();
 
 const profile = reactive({
   name: "墨云用户",
@@ -444,7 +446,7 @@ const openCertificate = () => {
   certificateOpen.value = true;
   certificateLoading.value = true;
   certificatePublished.value = false;
-  certificateTip.value = "当前等级可领取荣誉证书";
+  certificateTip.value = "";
   window.clearTimeout(certificateTimer);
   certificateTimer = window.setTimeout(() => {
     drawCertificate();
@@ -453,6 +455,7 @@ const openCertificate = () => {
 };
 
 const closeCertificate = () => {
+  certificateTip.value = "";
   window.clearTimeout(certificateTimer);
   window.clearTimeout(publishCertificateTimer);
   certificateOpen.value = false;
@@ -732,25 +735,6 @@ const savePermission = () => {
 
 const openWallpaper = (item) => {
   router.push({ name: "wallpaper", params: { id: item.id } });
-};
-
-const handleCardMove = (event) => {
-  const card = event.currentTarget;
-  const rect = card.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width - 0.5;
-  const y = (event.clientY - rect.top) / rect.height - 0.5;
-  card.style.setProperty("--rx", `${-y * 4}deg`);
-  card.style.setProperty("--ry", `${x * 4}deg`);
-  card.style.setProperty("--mx", String(x + 0.5));
-  card.style.setProperty("--my", String(y + 0.5));
-};
-
-const resetCardTilt = (event) => {
-  const card = event.currentTarget;
-  card.style.setProperty("--rx", "0deg");
-  card.style.setProperty("--ry", "0deg");
-  card.style.setProperty("--mx", "0.5");
-  card.style.setProperty("--my", "0.5");
 };
 
 const toggleFollow = (item) => {
@@ -1160,14 +1144,6 @@ onBeforeUnmount(() => {
                     查看
                   </button>
                 </div>
-              </div>
-              <div class="wallpaper-body">
-                <strong>{{ item.title }}</strong>
-                <span>{{ item.category }} · {{ item.resolution }}</span>
-                <small>
-                  {{ activeTab === "likes" ? "喜欢于" : "收藏于" }}
-                  {{ item.time }}
-                </small>
               </div>
             </div>
           </div>
@@ -4181,7 +4157,8 @@ onBeforeUnmount(() => {
 
 .wallpaper-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
   gap: 14px;
 }
 
@@ -4220,11 +4197,12 @@ onBeforeUnmount(() => {
   object-fit: cover;
   background: var(--surface-hover);
   pointer-events: none;
-  transition: transform 0.5s ease;
+  transition: transform 0.28s ease-out;
 }
 
 .wallpaper-card:hover img {
-  transform: scale(1.08);
+  transform: scale(1.1)
+    translate(var(--shift-x, 0px), var(--shift-y, 0px));
 }
 
 .wallpaper-hover-info {
@@ -4325,29 +4303,6 @@ onBeforeUnmount(() => {
 
 .wallpaper-hover-cta:hover {
   background: var(--surface-hover);
-}
-
-.wallpaper-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 13px;
-}
-
-.wallpaper-body strong {
-  color: var(--text-main);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.wallpaper-body span,
-.wallpaper-body small {
-  color: var(--text-secondary);
-  font-size: 11px;
-}
-
-.wallpaper-body small {
-  color: var(--text-muted);
 }
 
 .user-list {
@@ -4529,7 +4484,7 @@ html[data-theme="light"] .reviewer-btn.applied {
   }
 
   .wallpaper-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .user-followers {

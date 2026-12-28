@@ -2,8 +2,10 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import GalleryPagination from "@/components/GalleryPagination.vue";
+import { createCardTiltHandlers } from "@/utils/cardTilt";
 
 const router = useRouter();
+const { handleCardMove, resetCardTilt } = createCardTiltHandlers();
 const fixedWallpapers = [
   {
     title: "山间晨雾",
@@ -135,6 +137,8 @@ const openWallpaper = (item) => {
         :style="{ background: item.gradient }"
         role="button"
         tabindex="0"
+        @pointermove="handleCardMove"
+        @pointerleave="resetCardTilt"
         @click="openWallpaper(item)"
         @keydown.enter.prevent="openWallpaper(item)"
       >
@@ -200,13 +204,42 @@ const openWallpaper = (item) => {
   background: var(--surface-color);
   cursor: pointer;
   user-select: none;
+  transform: perspective(900px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
   transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+    transform 0.16s ease-out,
+    box-shadow 0.22s ease,
+    filter 0.3s ease;
 }
 
 .card:hover {
-  box-shadow: 0 18px 40px var(--shadow-color);
+  box-shadow:
+    0 22px 48px var(--shadow-color),
+    0 0 0 1px var(--border-strong);
+}
+
+.gallery:hover .card:not(:hover) {
+  filter: brightness(0.76) saturate(0.88);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%),
+    rgba(255, 255, 255, 0.24),
+    transparent 56%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.card:hover::before {
+  opacity: 1;
 }
 
 .card img {
@@ -217,11 +250,12 @@ const openWallpaper = (item) => {
   height: 100%;
   object-fit: cover;
   pointer-events: none;
-  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .card:hover img {
-  transform: scale(1.06);
+  transform: scale(1.08)
+    translate(var(--shift-x, 0px), var(--shift-y, 0px));
 }
 
 .card::after {
