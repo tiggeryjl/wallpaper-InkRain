@@ -33,6 +33,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 @media (prefers-color-scheme: dark) {
   body {
     color: rgba(235, 235, 235, 0.64);
